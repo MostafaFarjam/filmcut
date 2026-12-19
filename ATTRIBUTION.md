@@ -1,0 +1,15 @@
+# Attribution and licensing notes
+
+FilmCut is an original codebase. **No source code, assets or artwork were copied** from the projects
+below. They were studied for product and interface ideas only.
+
+| Project | License | What we took (ideas only) |
+|---|---|---|
+| [OpenCut](https://github.com/OpenCut-app/OpenCut) | MIT | A calm, uncluttered editor layout: media on the left, preview in the middle, one properties panel, one timeline. |
+| [FilmCraft](https://github.com/storytold/filmcraft) | MIT OR Apache-2.0 | The feature checklist of a real NLE: split/trim/ripple, snapping, per-clip fades, speed, color looks, captions with SRT, keyboard shortcuts, autosave, undo history. |
+| [LangCore Live2D Studio](https://github.com/Misakago/langcore-live2d-studio) | AGPL-3.0-only (code), separate art license | Visual mood only: soft cobalt palette, faint grid stage, glassy surfaces, keycap tooltips. Its code is AGPL and its character art is all-rights-reserved, so nothing from it is used. |
+
+## Third-party packages used
+
+React, Zustand, Vite, Vitest, TypeScript (MIT/Apache-2.0), lucide-react (ISC),
+Inter and Vazirmatn fonts via Fontsource (SIL OFL 1.1).

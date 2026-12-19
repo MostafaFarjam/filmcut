@@ -1,0 +1,141 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Download, X } from 'lucide-react';
+import { useStore } from '../store';
+import { engine, supportedFormats } from '../engine';
+import { formatDuration, projectDuration } from '../ops';
+import { Kbd } from './ui';
+
+function Modal({ children, onClose, label }: { children: React.ReactNode; onClose: () => void; label: string }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [onClose]);
+  return (
+    <div className="scrim" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="dialog" role="dialog" aria-modal="true" aria-label={label}>{children}</div>
+    </div>
+  );
+}
+
+const BPP = { standard: 0.09, high: 0.16, max: 0.28 } as const;
+
+export function ExportDialog() {
+  const open = useStore((s) => s.exportOpen);
+  const project = useStore((s) => s.project);
+  const tr = useStore((s) => s.tr);
+  const formats = useMemo(() => (open ? supportedFormats() : []), [open]);
+  const [name, setName] = useState('');
+  const [fmt, setFmt] = useState('');
+  const [quality, setQuality] = useState<keyof typeof BPP>('high');
+  const [state, setState] = useState<'idle' | 'running' | 'done' | 'error'>('idle');
+  const [progress, setProgress] = useState(0);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState<{ url: string; file: string } | null>(null);
+  const abort = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setName(project.name || tr('untitled'));
+      setFmt((f) => f || formats[0]?.id || '');
+      setState('idle'); setProgress(0); setError('');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  if (!open) return null;
+  const dur = projectDuration(project);
+  const close = () => {
+    abort.current?.abort();
+    if (result) URL.revokeObjectURL(result.url);
+    setResult(null);
+    useStore.getState().setExportOpen(false);
+  };
+
+  const start = async () => {
+    const f = formats.find((x) => x.id === fmt);
+    if (!f || dur <= 0) return;
+    const ctl = new AbortController();
+    abort.current = ctl;
+    setState('running'); setProgress(0);
+    try {
+      const bits = Math.round(project.width * project.height * project.fps * BPP[quality]);
+      const blob = await engine.exportVideo({ fps: project.fps, videoBitsPerSecond: bits, mimeType: f.mime }, setProgress, ctl.signal);
+      const file = `${name.trim() || 'video'}.${f.ext}`;
+      setResult({ url: URL.createObjectURL(blob), file });
+      setState('done');
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') { setState('idle'); return; }
+      setError((e as Error).message); setState('error');
+    }
+  };
+
+  return (
+    <Modal onClose={close} label={tr('exportVideo')}>
+      <h2>{tr('exportVideo')}</h2>
+      {formats.length === 0 ? <p className="note">{tr('exportUnsupported')}</p> : state === 'idle' || state === 'error' ? (
+        <>
+          <div className="field"><div className="field-row"><label>{tr('exportName')}</label></div>
+            <input className="input" value={name} onChange={(e) => setName(e.target.value)} /></div>
+          <div className="field"><div className="field-row"><label>{tr('exportFormat')}</label></div>
+            <select className="input" value={fmt} onChange={(e) => setFmt(e.target.value)}>
+              {formats.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+            </select></div>
+          <div className="field"><div className="field-row"><label>{tr('exportQuality')}</label></div>
+            <div className="seg">
+              {(['standard', 'high', 'max'] as const).map((q) => (
+                <button key={q} aria-pressed={quality === q} onClick={() => setQuality(q)}>
+                  {tr(q === 'standard' ? 'qualityStandard' : q === 'high' ? 'qualityHigh' : 'qualityMax')}
+                </button>
+              ))}
+            </div></div>
+          <p className="note">{project.width}×{project.height} · {project.fps} fps · {formatDuration(dur)}</p>
+          <p className="note">{tr('exportInfo', { d: formatDuration(dur) })}</p>
+          {state === 'error' && <p className="note" style={{ color: 'var(--danger)' }}>{tr('exportFailed', { msg: error })}</p>}
+          <div className="row"><button className="btn" onClick={close}>{tr('cancel')}</button>
+            <button className="btn primary" onClick={() => void start()}>{tr('startExport')}</button></div>
+        </>
+      ) : state === 'running' ? (
+        <>
+          <p className="note">{tr('exporting')} {Math.round(progress * 100)}%</p>
+          <div className="progress" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${progress * 100}%` }} /></div>
+          <div className="row"><button className="btn" onClick={() => abort.current?.abort()}>{tr('cancel')}</button></div>
+        </>
+      ) : (
+        <>
+          <p>{tr('exportDone')}</p>
+          <div className="row"><button className="btn" onClick={close}>{tr('close')}</button>
+            <a className="btn primary" href={result!.url} download={result!.file} style={{ textDecoration: 'none' }}><Download />{tr('download')}</a></div>
+        </>
+      )}
+    </Modal>
+  );
+}
+
+export function HelpDialog() {
+  const open = useStore((s) => s.helpOpen);
+  const tr = useStore((s) => s.tr);
+  if (!open) return null;
+  const rows: Array<[string, string]> = [
+    [tr('scPlay'), 'Space'], [tr('scSplit'), 'S'], [tr('scDelete'), 'Del'], [tr('scRipple'), 'Shift Del'],
+    [tr('scUndo'), 'Ctrl Z'], [tr('scRedo'), 'Ctrl Shift Z'], [tr('scDup'), 'Ctrl D'],
+    [tr('scFrame'), '← →'], [tr('scSecond'), 'Shift ← →'], [tr('scTrimIn'), '['], [tr('scTrimOut'), ']'],
+    [tr('scZoom'), '+ -'], [tr('scHome'), 'Home End'],
+  ];
+  const close = () => useStore.getState().setHelpOpen(false);
+  return (
+    <Modal onClose={close} label={tr('shortcutsTitle')}>
+      <div className="field-row"><h2>{tr('shortcutsTitle')}</h2><button className="btn ghost icon" aria-label={tr('close')} onClick={close}><X /></button></div>
+      <div className="sc-grid">{rows.map(([l, k]) => (<><span key={l}>{l}</span><span className="keys"><Kbd keys={k} /></span></>))}</div>
+    </Modal>
+  );
+}
+
+export function Toasts() {
+  const toasts = useStore((s) => s.toasts);
+  return (
+    <div className="toasts" role="status" aria-live="polite">
+      {toasts.map((t) => <div key={t.id} className={`toast ${t.kind}`}>{t.text}</div>)}
+    </div>
+  );
+}

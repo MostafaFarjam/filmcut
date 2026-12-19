@@ -1,0 +1,71 @@
+# How FilmCut works
+
+## What the three reference projects taught us
+
+**OpenCut** (new Rust-core rewrite): at the time of study the web app is a shell (TanStack Start + shadcn/ui)
+and its `/editor` route is a "Coming soon" page. Its value is the *philosophy*: one screen, few panels, nothing
+you have to learn first. The older "classic" editor is the polished one.
+
+**FilmCraft**: a professional NLE written in Rust (own H.264/HEVC/ProRes codecs, wgpu compositor, ~90 effects,
+mixer, colour wheels and curves, keyframe graphs, dockable workspaces). Powerful, and exactly why it is hard to
+approach: every feature is visible at once.
+
+**LangCore Live2D Studio**: a polished React/WebGL studio. We borrowed only its mood.
+
+## The design idea: capability without clutter
+
+| Layer | What the user sees | FilmCraft equivalent |
+|---|---|---|
+| Always visible | Media, preview, timeline, Play/Split/Delete, Export | Editing workspace |
+| Appears when a clip is selected | Position, fades, sound, speed | Effect Controls, Audio gain |
+| Folded away until opened | Color looks + 8 sliders, text styling | Color workspace, Titles |
+| Keyboard only | Trim to playhead, ripple delete, frame step | Trim tools, J/K/L |
+
+Rules we kept: sentence-case plain words ("Fade in", not "Opacity ramp"); one primary button per screen;
+defaults that work (first clip sets the frame shape; clips snap; fades are optional).
+
+## Code map
+
+| File | Job |
+|---|---|
+| `src/types.ts` | Project / Clip / Track data model (plain JSON, so it saves and diffs easily). |
+| `src/ops.ts` | **Pure** timeline maths: split, trim, snap, free-slot search, ripple delete, fades, filters. Unit-tested. |
+| `src/srt.ts` | SRT/VTT parse and write. Unit-tested, including right-to-left text. |
+| `src/store.ts` | Zustand store: project, selection, playhead, undo/redo (gesture-aware: one history entry per drag). |
+| `src/engine.ts` | The renderer. Draws each frame on a 2D canvas, keeps hidden `<video>`/`<audio>` elements in sync, routes sound through Web Audio, and records the result with `MediaRecorder` for export. |
+| `src/media.ts` | Import: metadata, thumbnail, waveform peaks. |
+| `src/storage.ts` | IndexedDB autosave of the project *and* the media blobs. |
+| `src/components/*` | UI. The timeline uses plain pointer events; no drag-and-drop library. |
+
+### Rendering
+Each frame: fill background → for each track from bottom to top → for each clip under the playhead draw it with
+its transform. A clip with a colour look is first drawn to a scratch canvas using `ctx.filter`, then tinted
+(temperature, vignette) with `source-atop`, then composited. Text is drawn with the canvas text API, which handles
+Persian/Arabic shaping and right-to-left direction.
+
+### Time
+Seconds as floats, snapped to the project frame rate only when the user steps by frames. FilmCraft uses exact
+integer ticks; that is a future improvement if frame-exact interchange is ever needed.
+
+## Known limitations (honest list)
+
+* **Export is real-time.** It plays the project once and records it, so a 3-minute video takes 3 minutes and the tab
+  must stay visible. A faster offline exporter would use WebCodecs (+ a muxer such as mediabunny). Planned.
+* Colour adjustments rely on `CanvasRenderingContext2D.filter`, which Safari has not shipped; Safari shows a notice
+  and ignores the colour sliders.
+* Exported WebM files from `MediaRecorder` often lack a duration header (players still play them; some editors
+  complain). Prefer MP4 where the browser offers it.
+* Large 4K sources may not play smoothly in the preview on weak machines; there is no proxy-media system yet.
+* No keyframes, transitions between adjacent clips (use overlapping clips on two tracks with fades), or audio
+  effects yet.
+* Only the browser's own decoders are used, so unusual codecs (ProRes, HEVC on some platforms) may fail to import.
+* Tested: pure logic with unit tests, type-check and production build. The interactive UI has **not** been exercised
+  in an automated browser test yet.
+
+## Roadmap
+1. WebCodecs offline export (faster than real time).
+2. Keyframes for position / scale / opacity.
+3. Real transitions between adjacent clips.
+4. Detach audio from video, audio ducking, noise reduction.
+5. Auto-captions (on-device Whisper via WebGPU).
+6. Proxy media + thumbnails strip per clip.
