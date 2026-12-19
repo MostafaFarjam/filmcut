@@ -12,6 +12,8 @@ export interface Transform {
   rotation: number;
   opacity: number;
   fit: 'contain' | 'cover';
+  flipX?: boolean;
+  flipY?: boolean;
 }
 
 export interface Look {
@@ -79,6 +81,8 @@ export interface Project {
   height: number;
   fps: number;
   background: string;
+  /** Fill the empty bars with a blurred copy of the picture. */
+  bgBlur?: boolean;
   /** Index 0 is the top-most track (drawn last). */
   tracks: Track[];
   clips: Clip[];

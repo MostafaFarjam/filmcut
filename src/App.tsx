@@ -8,6 +8,7 @@ import { Stage } from './components/Stage';
 import { Inspector } from './components/Inspector';
 import { Transport } from './components/Transport';
 import { Timeline } from './components/Timeline';
+import { ToolStrip } from './components/ToolStrip';
 import { ExportDialog, HelpDialog, Toasts } from './components/Dialogs';
 import { clipEnd, frameStep } from './ops';
 
@@ -122,6 +123,7 @@ export default function App() {
       </div>
       <Transport />
       <Timeline />
+      <ToolStrip />
       <ExportDialog />
       <HelpDialog />
       <Toasts />

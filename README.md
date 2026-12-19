@@ -15,6 +15,10 @@ Persian (RTL) and English interface, switchable at any time.
 * Per-clip: move/scale/rotate/opacity (drag directly on the preview), fade in/out, volume, speed
 * Color: 8 one-click looks plus brightness, contrast, saturation, temperature, hue, sepia, blur, vignette
 * Titles and captions in any language (Persian shaping and RTL supported); import/export `.srt`
+* **InShot-style tool strip** along the bottom: it changes with what you select, and each tool opens alone
+  (Split, Speed, Volume, Filter, Adjust, Fade, Position, Flip, Rotate, Freeze frame, Copy, Delete)
+* Canvas shapes (16:9, 9:16, 1:1, 4:5, 3:4, 4:3, 3:2, 21:9) with an optional blurred background
+* Emoji stickers, voice-over recording, and your own music
 * Waveforms and thumbnails on the timeline
 * Autosave: close the tab and come back to your project, media included
 * Export MP4 or WebM at 24/25/30/60 fps

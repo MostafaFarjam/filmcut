@@ -237,6 +237,7 @@ class Engine {
     ctx.fillStyle = project.background;
     ctx.fillRect(0, 0, W, H);
     this.bounds.clear();
+    if (project.bgBlur) this.drawBlurBackdrop(t);
     for (const track of [...project.tracks].reverse()) {
       if (track.hidden || track.kind === 'audio') continue;
       for (const c of project.clips) {
@@ -254,25 +255,61 @@ class Engine {
     const cy = H / 2 + (tr.y / 100) * H;
     ctx.translate(cx, cy);
     ctx.rotate((tr.rotation * Math.PI) / 180);
-    ctx.scale(tr.scale, tr.scale);
+    ctx.scale(tr.scale * (tr.flipX ? -1 : 1), tr.scale * (tr.flipY ? -1 : 1));
     return { cx, cy };
+  }
+
+  private sourceOf(c: Clip): { src: CanvasImageSource; sw: number; sh: number } | undefined {
+    if (c.kind === 'video') {
+      const el = this.entries.get(c.id)?.el as HTMLVideoElement | undefined;
+      if (el && el.readyState >= 2 && el.videoWidth) return { src: el, sw: el.videoWidth, sh: el.videoHeight };
+    } else if (c.kind === 'image' && c.mediaId) {
+      const img = this.images.get(c.mediaId);
+      if (img?.complete && img.naturalWidth) return { src: img, sw: img.naturalWidth, sh: img.naturalHeight };
+    }
+    return undefined;
+  }
+
+  /** InShot-style "blur background": a dimmed, blurred, zoomed copy of the picture behind everything. */
+  private drawBlurBackdrop(t: number) {
+    const { project } = useStore.getState();
+    const { ctx, canvas } = this;
+    for (const track of [...project.tracks].reverse()) {
+      if (track.hidden || track.kind !== 'video') continue;
+      const c = project.clips.find((x) => x.trackId === track.id && t >= x.start && t < clipEnd(x));
+      const got = c && this.sourceOf(c);
+      if (!got) continue;
+      const W = canvas.width; const H = canvas.height;
+      const k = Math.max(W / got.sw, H / got.sh) * 1.15;
+      ctx.save();
+      if (supportsFilter) ctx.filter = `blur(${(H / 1080) * 36}px)`;
+      ctx.drawImage(got.src, (W - got.sw * k) / 2, (H - got.sh * k) / 2, got.sw * k, got.sh * k);
+      ctx.restore();
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fillRect(0, 0, W, H);
+      return;
+    }
+  }
+
+  /** Full-resolution PNG of the video clip's current frame (for Freeze frame). */
+  async captureFrame(clipId: string): Promise<Blob | null> {
+    this.pause();
+    await this.waitReady(2500);
+    const el = this.entries.get(clipId)?.el;
+    if (!(el instanceof HTMLVideoElement) || !el.videoWidth) return null;
+    const c = document.createElement('canvas');
+    c.width = el.videoWidth; c.height = el.videoHeight;
+    c.getContext('2d')!.drawImage(el, 0, 0);
+    return new Promise((res) => c.toBlob((b) => res(b), 'image/png'));
   }
 
   private drawVisual(c: Clip, t: number, media: Record<string, MediaItem>) {
     const { ctx, canvas } = this;
     const W = canvas.width;
     const H = canvas.height;
-    let src: CanvasImageSource | undefined;
-    let sw = 0;
-    let sh = 0;
-    if (c.kind === 'video') {
-      const el = this.entries.get(c.id)?.el as HTMLVideoElement | undefined;
-      if (el && el.readyState >= 2 && el.videoWidth) { src = el; sw = el.videoWidth; sh = el.videoHeight; }
-    } else if (c.mediaId) {
-      const img = this.images.get(c.mediaId);
-      if (img?.complete && img.naturalWidth) { src = img; sw = img.naturalWidth; sh = img.naturalHeight; }
-    }
-    if (!src || !media[c.mediaId ?? '']) return;
+    const got = this.sourceOf(c);
+    if (!got || !media[c.mediaId ?? '']) return;
+    const { src, sw, sh } = got;
     const tr = c.transform;
     const k = tr.fit === 'cover' ? Math.max(W / sw, H / sh) : Math.min(W / sw, H / sh);
     const dw = sw * k;

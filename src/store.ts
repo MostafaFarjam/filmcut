@@ -10,6 +10,7 @@ import { detectLang, translate, type Key, type Lang } from './i18n';
 export interface Toast { id: string; text: string; kind: 'info' | 'error' }
 export type MobileView = 'media' | 'stage' | 'props';
 export type LeftTab = 'media' | 'text';
+export type Tool = 'speed' | 'volume' | 'filter' | 'adjust' | 'fade' | 'position' | 'text' | 'canvas' | 'stickers';
 
 interface State {
   project: Project;
@@ -28,7 +29,11 @@ interface State {
   helpOpen: boolean;
   toasts: Toast[];
   loaded: boolean;
+  activeTool: Tool | null;
+  recording: boolean;
 
+  setTool: (t: Tool | null) => void;
+  setRecording: (r: boolean) => void;
   setPlayhead: (t: number) => void;
   setPlaying: (p: boolean) => void;
   select: (id: string | null) => void;
@@ -86,10 +91,14 @@ export const useStore = create<State>((set, get) => ({
   helpOpen: false,
   toasts: [],
   loaded: false,
+  activeTool: null,
+  recording: false,
 
+  setTool: (activeTool) => set({ activeTool }),
+  setRecording: (recording) => set({ recording }),
   setPlayhead: (t) => set({ playhead: Math.max(0, t) }),
   setPlaying: (playing) => set({ playing }),
-  select: (selectedId) => set({ selectedId }),
+  select: (selectedId) => set((s) => ({ selectedId, activeTool: selectedId === s.selectedId ? s.activeTool : null })),
   setZoom: (z) => set({ zoom: clamp(z, 4, 600) }),
   setSnapping: (snapping) => set({ snapping }),
   setLeftTab: (leftTab) => set({ leftTab }),

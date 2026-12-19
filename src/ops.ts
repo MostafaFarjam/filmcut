@@ -13,7 +13,7 @@ export const projectDuration = (p: Pick<Project, 'clips'>) =>
   p.clips.reduce((m, c) => Math.max(m, clipEnd(c)), 0);
 
 export const defaultTransform = (): Transform => ({
-  x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, fit: 'contain',
+  x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, fit: 'contain', flipX: false, flipY: false,
 });
 
 export const defaultLook = (): Look => ({

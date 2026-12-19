@@ -10,6 +10,11 @@ you have to learn first. The older "classic" editor is the polished one.
 mixer, colour wheels and curves, keyframe graphs, dockable workspaces). Powerful, and exactly why it is hard to
 approach: every feature is visible at once.
 
+**InShot** (closed-source mobile app, studied from public descriptions only): its secret is layout, not features.
+A bottom tool strip whose buttons change with the selection, one tool open at a time, big icons with one-word
+labels. FilmCut copies that interaction model (`ToolStrip.tsx`, tool-aware `Inspector.tsx`); every tool operates on
+the same data model as the desktop panels, so nothing is duplicated.
+
 **LangCore Live2D Studio**: a polished React/WebGL studio. We borrowed only its mood.
 
 ## The design idea: capability without clutter
@@ -61,6 +66,11 @@ integer ticks; that is a future improvement if frame-exact interchange is ever n
 * Only the browser's own decoders are used, so unusual codecs (ProRes, HEVC on some platforms) may fail to import.
 * Tested: pure logic with unit tests, type-check and production build. The interactive UI has **not** been exercised
   in an automated browser test yet.
+
+## Not done yet from the InShot list
+Reverse playback, chroma key (green screen), speed ramping/curves, transitions between clips, motion-tracked
+stickers, animated text, audio effects, and a picture-in-picture preset. Reverse and chroma key are feasible
+(frame cache / per-pixel shader) but were left out to keep this release small.
 
 ## Roadmap
 1. WebCodecs offline export (faster than real time).

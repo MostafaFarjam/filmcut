@@ -71,6 +71,12 @@ export async function readMedia(file: File): Promise<MediaItem> {
       a.preload = 'metadata';
       a.src = url;
       await waitFor(a, 'loadedmetadata');
+      if (!Number.isFinite(a.duration)) {
+        // Recorded WebM audio reports Infinity until the end is reached once.
+        a.currentTime = 1e101;
+        await new Promise<void>((r) => a.addEventListener('timeupdate', () => r(), { once: true }));
+        a.currentTime = 0;
+      }
       return { ...base, duration: a.duration, width: 0, height: 0, peaks: await computePeaks(file) };
     }
     const v = document.createElement('video');
