@@ -1,70 +1,136 @@
 # FilmCut
 
-A simple video editor that runs entirely in your browser. Your files never leave your device.
+**English** · [فارسی](README.fa.md)
 
-**Simple like OpenCut. Capable like FilmCraft.** Everything you need is on one screen; the advanced controls appear
-only when you select a clip.
+A simple video editor that runs entirely on your own device. Your files never leave your computer.
 
-Persian (RTL) and English interface, switchable at any time.
+Simple like [OpenCut](https://github.com/OpenCut-app/OpenCut), capable like [FilmCraft](https://github.com/storytold/filmcraft),
+with a phone-style tool strip inspired by InShot. Everything you need is on one screen; advanced controls appear only
+when you select a clip.
+
+Interface languages: **English** and **فارسی** (full right-to-left layout), switchable at any time.
+
+> **Status: early (v0.1).** The logic is unit-tested and the app builds, but the interface has not yet been through
+> automated browser tests. Please report anything that misbehaves.
+
+## Download (Windows)
+
+Get the latest `.exe` from the [Releases page](../../releases/latest):
+
+| File | What it is |
+|---|---|
+| `FilmCut-Setup-x.y.z.exe` | Installer. Lets you choose the folder; adds Desktop and Start-menu shortcuts. |
+| `FilmCut-Portable-x.y.z.exe` | No installation. Double-click to run. |
+
+* The files are **not code-signed**, so Windows SmartScreen may warn on first run: choose *More info → Run anyway*.
+* 64-bit Windows. Works offline.
+* If the repository is private, the Releases page is only visible to people with access to it.
+
+Prefer the browser? Run it locally (below) or deploy the website to Cloudflare.
 
 ## What you can do
 
-* Import video, photos and music (drag and drop or choose files)
-* Cut: split, trim by dragging, delete, ripple delete, duplicate, snapping, undo/redo
-* Layers: overlay track, text track, audio track; mute / hide / lock each
-* Per-clip: move/scale/rotate/opacity (drag directly on the preview), fade in/out, volume, speed
-* Color: 8 one-click looks plus brightness, contrast, saturation, temperature, hue, sepia, blur, vignette
-* Titles and captions in any language (Persian shaping and RTL supported); import/export `.srt`
-* **InShot-style tool strip** along the bottom: it changes with what you select, and each tool opens alone
-  (Split, Speed, Volume, Filter, Adjust, Fade, Position, Flip, Rotate, Freeze frame, Copy, Delete)
-* Canvas shapes (16:9, 9:16, 1:1, 4:5, 3:4, 4:3, 3:2, 21:9) with an optional blurred background
-* Emoji stickers, voice-over recording, and your own music
-* **Keyframe animation** for position, size, rotation and opacity (click the diamond), shown as markers on the clip
-* Picture-in-picture presets, **crop**, **masks** (circle, rounded, heart, star), **blend modes**
-* **Green screen** (chroma key), effects: glitch, film grain, retro VHS
-* Text fonts (including your own font files), entrance animations (slide, pop, typewriter)
-* Detach audio from a video, and an "enhance voice" clean-up
-* Export at 720p / 1080p / 2K / 4K and 24/30/60 fps, with Share on supported devices
-* Waveforms and thumbnails on the timeline
-* Autosave: close the tab and come back to your project, media included
-* Export MP4 or WebM at 24/25/30/60 fps
+**Editing**
+* Import video, photos and music (drag and drop, or choose files)
+* Split, trim by dragging, delete, delete-and-close-gap, duplicate, snapping, unlimited undo/redo
+* Tracks: overlay, text and audio; mute / hide / lock each; waveforms and thumbnails on clips
 
-Press <kbd>?</kbd> in the app for keyboard shortcuts.
+**InShot-style tool strip** (changes with your selection, one tool open at a time)
+* Split, Speed (0.1×–4×), Volume, Filter, Adjust, Effects, Fade, Position, Crop, Mask, Green screen,
+  Detach audio, Flip, Rotate, Freeze frame, Copy, Delete
+* With nothing selected: Add, Text, Stickers, Canvas, Music, Voice-over
 
-## Run it
+**Picture**
+* Frame shapes: 16:9, 9:16, 1:1, 4:5, 3:4, 4:3, 3:2, 21:9, with optional **blurred background**
+* Move / scale / rotate / opacity, flip, fit or fill; **drag directly on the preview**
+* **Keyframe animation** (click the ◆ next to a value; markers appear on the clip)
+* Picture-in-picture presets, crop, masks (circle, rounded, heart, star), 9 blend modes
+* 8 one-click looks plus brightness, contrast, saturation, temperature, hue, sepia, blur, vignette
+* **Green screen** (chroma key); effects: glitch, film grain, retro VHS
+
+**Text and sound**
+* Titles and captions in any language (Persian shaping and right-to-left supported)
+* 5 built-in font styles, **your own font files**, entrance animations (slide, pop, typewriter)
+* Import/export `.srt` subtitles; emoji stickers
+* Voice-over recording, your own music, fades, volume, an "enhance voice" clean-up
+
+**Saving and export**
+* Autosave: close the tab or app and come back to your project, media included
+* Export MP4 or WebM at 720p / 1080p / 2K / 4K and 24 / 30 / 60 fps; Share where the device supports it
+
+## Keyboard shortcuts
+
+Press <kbd>?</kbd> in the app to see them. The main ones:
+
+| Key | Action |
+|---|---|
+| <kbd>Space</kbd> | Play / pause |
+| <kbd>S</kbd> | Split at the playhead |
+| <kbd>Del</kbd> / <kbd>Shift</kbd>+<kbd>Del</kbd> | Delete / delete and close the gap |
+| <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> | Undo / redo |
+| <kbd>Ctrl</kbd>+<kbd>D</kbd> | Duplicate |
+| <kbd>←</kbd> <kbd>→</kbd> (+<kbd>Shift</kbd>) | Step one frame (one second) |
+| <kbd>[</kbd> <kbd>]</kbd> | Trim start / end to the playhead |
+| <kbd>+</kbd> <kbd>-</kbd> | Zoom the timeline |
+| <kbd>Home</kbd> <kbd>End</kbd> | Jump to start / end |
+
+## Run it from source
+
+Requires Node.js 22 or newer.
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm test           # unit tests
-npm run build      # outputs ./dist
+npm run dev          # website at http://localhost:5173
+npm test             # unit tests
+npm run build        # website build in ./dist
+npm run electron     # build, then open the desktop app
+npm run dist:win     # build the Windows installer (best run on Windows)
 ```
 
-Use a current Chrome, Edge, Firefox or Safari. Chrome/Edge give the full feature set (see limitations below).
+Use a current Chrome, Edge, Firefox or Safari. Chrome and Edge give the full feature set.
 
-## Put it online with Cloudflare
+## Publish a release
+
+Push a version tag; GitHub Actions builds the Windows `.exe` files on a Windows machine and attaches them to a release:
+
+```bash
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+## Put the website online with Cloudflare
 
 It is a static site, so no server is needed.
 
-**Option A: dashboard (easiest).** Cloudflare dashboard → *Workers & Pages* → *Create* → connect this GitHub repository.
-Build command `npm run build`, output directory `dist`.
+* **Dashboard (easiest):** Workers & Pages → Create → connect this repository. Build command `npm run build`,
+  output directory `dist`.
+* **Command line:** `npx wrangler login`, then `npm run deploy`.
+* **GitHub Actions:** add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then run the *Deploy* workflow.
 
-**Option B: command line.**
+## Known limitations
 
-```bash
-npx wrangler login
-npm run deploy
+* **Export runs in real time.** A 3-minute video takes about 3 minutes, and the window must stay visible.
+* **Safari** ignores colour adjustments (it has no canvas filters); a notice is shown.
+* **Green screen** is computed per pixel in JavaScript and can be slow on large frames.
+* "Enhance voice" is EQ and compression, **not** AI noise removal.
+* Exported WebM files often lack a duration header; prefer MP4 where offered.
+* Only the system's own decoders are used, so unusual codecs (e.g. ProRes) may not import.
+* Not built yet: reverse playback, speed curves, transitions between clips, auto-captions and other AI tools,
+  stabiliser, tracking, collage maker.
+
+More detail, how it works, and the roadmap: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Project layout
+
 ```
-
-**Option C: GitHub Actions.** Add the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then run the
-*Deploy* workflow from the Actions tab.
-
-## Limitations
-
-Export currently records in real time (a 3-minute video takes about 3 minutes). Safari ignores colour adjustments. See
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full honest list, how it works, and the roadmap.
+src/ops.ts          Pure timeline maths (split, trim, snap, keyframes). Unit-tested.
+src/engine.ts       Canvas renderer, playback, audio graph, export.
+src/store.ts        App state and undo history.
+src/components/     Interface.
+electron/main.cjs   Desktop shell.
+```
 
 ## Credits and license
 
-MIT. Inspired by OpenCut, FilmCraft and LangCore Live2D Studio; no code or art was copied. See
-[ATTRIBUTION.md](ATTRIBUTION.md).
+MIT. Inspired by OpenCut, FilmCraft, InShot and LangCore Live2D Studio; no code or artwork was copied.
+See [ATTRIBUTION.md](ATTRIBUTION.md).

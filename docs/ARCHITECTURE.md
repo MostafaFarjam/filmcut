@@ -41,6 +41,7 @@ defaults that work (first clip sets the frame shape; clips snap; fades are optio
 | `src/media.ts` | Import: metadata, thumbnail, waveform peaks. |
 | `src/storage.ts` | IndexedDB autosave of the project *and* the media blobs. |
 | `src/components/*` | UI. The timeline uses plain pointer events; no drag-and-drop library. |
+| `electron/main.cjs` | Desktop shell. Serves `dist/` over a secure `app://` origin; only the microphone permission is granted. |
 
 ### Rendering
 Each frame: fill background → for each track from bottom to top → for each clip under the playhead draw it with
