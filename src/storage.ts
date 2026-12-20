@@ -1,22 +1,21 @@
 import type { MediaItem, MediaMeta, Project } from './types';
 
 const DB_NAME = 'filmcut';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
-      db.createObjectStore('kv');
-      db.createObjectStore('media');
+      for (const name of ['kv', 'media', 'fonts']) if (!db.objectStoreNames.contains(name)) db.createObjectStore(name);
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
 }
 
-async function tx<T>(store: 'kv' | 'media', mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+async function tx<T>(store: 'kv' | 'media' | 'fonts', mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const db = await open();
   return new Promise<T>((resolve, reject) => {
     const t = db.transaction(store, mode);
@@ -45,3 +44,6 @@ export async function clearAll() {
   await tx('kv', 'readwrite', (s) => s.clear());
   await tx('media', 'readwrite', (s) => s.clear());
 }
+
+export const saveFont = (name: string, blob: Blob) => tx('fonts', 'readwrite', (s) => s.put({ name, blob }, name));
+export const loadFonts = () => tx<Array<{ name: string; blob: Blob }>>('fonts', 'readonly', (s) => s.getAll());

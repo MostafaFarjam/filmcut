@@ -1,7 +1,7 @@
 import { engine } from './engine';
 import { importFiles } from './media';
 import { useStore } from './store';
-import { clipEnd, defaultLook, MIN_DUR, splitClip, uid } from './ops';
+import { clipEnd, defaultLook, findFreeStart, MIN_DUR, sortedOnTrack, splitClip, uid } from './ops';
 import type { Clip } from './types';
 
 /** Split the selected video at the playhead and insert a 2-second still of that frame. */
@@ -72,4 +72,20 @@ export async function toggleVoiceover() {
 
 export function addSticker(emoji: string) {
   useStore.getState().addText({ content: emoji, size: 22, shadow: false, weight: 400 }, { y: 0, duration: 3 });
+}
+
+/** Copy a video's sound onto the audio track and mute the original, so it can be edited on its own. */
+export function extractAudio() {
+  const s = useStore.getState();
+  const c = s.project.clips.find((x) => x.id === s.selectedId);
+  const track = s.project.tracks.find((t) => t.kind === 'audio' && !t.locked);
+  if (!c || c.kind !== 'video' || !track) return;
+  const start = findFreeStart(sortedOnTrack(s.project.clips, track.id), c.start, c.duration);
+  const audio: Clip = {
+    id: uid(), trackId: track.id, kind: 'audio', mediaId: c.mediaId, name: `${c.name} (audio)`, start, duration: c.duration,
+    inPoint: c.inPoint, speed: c.speed, volume: c.volume, muted: false, fadeIn: 0, fadeOut: 0,
+    transform: c.transform, look: defaultLook(),
+  };
+  s.commit((p) => ({ ...p, clips: [...p.clips.map((x) => (x.id === c.id ? { ...x, muted: true } : x)), audio] }));
+  s.toast(s.tr('extractDone'));
 }

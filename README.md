@@ -19,6 +19,12 @@ Persian (RTL) and English interface, switchable at any time.
   (Split, Speed, Volume, Filter, Adjust, Fade, Position, Flip, Rotate, Freeze frame, Copy, Delete)
 * Canvas shapes (16:9, 9:16, 1:1, 4:5, 3:4, 4:3, 3:2, 21:9) with an optional blurred background
 * Emoji stickers, voice-over recording, and your own music
+* **Keyframe animation** for position, size, rotation and opacity (click the diamond), shown as markers on the clip
+* Picture-in-picture presets, **crop**, **masks** (circle, rounded, heart, star), **blend modes**
+* **Green screen** (chroma key), effects: glitch, film grain, retro VHS
+* Text fonts (including your own font files), entrance animations (slide, pop, typewriter)
+* Detach audio from a video, and an "enhance voice" clean-up
+* Export at 720p / 1080p / 2K / 4K and 24/30/60 fps, with Share on supported devices
 * Waveforms and thumbnails on the timeline
 * Autosave: close the tab and come back to your project, media included
 * Export MP4 or WebM at 24/25/30/60 fps

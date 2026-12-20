@@ -1,11 +1,11 @@
 import { useRef } from 'react';
 import {
   AudioLines, Blend, Copy, FlipHorizontal2, Gauge, ImagePlus, Mic, Move, Music, Palette, Pause, Scissors, SlidersHorizontal,
-  Smile, Snowflake, Square, Trash2, Type, Volume2, X, RotateCw, Pencil,
+  Smile, Snowflake, Square, Trash2, Type, Volume2, X, RotateCw, Pencil, Crop, Shapes, Sparkles, Clapperboard, FileAudio,
 } from 'lucide-react';
 import { useStore, selectedClipOf, type Tool } from '../store';
 import { importAndPlace } from '../media';
-import { freezeFrame, toggleVoiceover } from '../actions';
+import { extractAudio, freezeFrame, toggleVoiceover } from '../actions';
 import type { Key } from '../i18n';
 import type { ReactNode } from 'react';
 
@@ -43,11 +43,14 @@ export function ToolStrip() {
     ];
   } else if (clip.kind === 'video') {
     items = [split, t('speed', 'toolSpeed', <Gauge />, 'speed'), t('volume', 'toolVolume', <Volume2 />, 'volume'), t('filter', 'toolFilter', <Palette />, 'filter'),
-      t('adjust', 'toolAdjust', <SlidersHorizontal />, 'adjust'), t('fade', 'toolFade', <Blend />, 'fade'), t('pos', 'toolPosition', <Move />, 'position'),
+      t('adjust', 'toolAdjust', <SlidersHorizontal />, 'adjust'), t('effects', 'toolEffects', <Sparkles />, 'effects'), t('fade', 'toolFade', <Blend />, 'fade'),
+      t('pos', 'toolPosition', <Move />, 'position'), t('crop', 'toolCrop', <Crop />, 'crop'), t('mask', 'toolMask', <Shapes />, 'mask'),
+      t('chroma', 'toolChroma', <Clapperboard />, 'chroma'), a('extract', 'toolExtract', <FileAudio />, extractAudio),
       flip, rotate, a('freeze', 'toolFreeze', <Snowflake />, () => void freezeFrame()), copy, del];
   } else if (clip.kind === 'image') {
-    items = [split, t('filter', 'toolFilter', <Palette />, 'filter'), t('adjust', 'toolAdjust', <SlidersHorizontal />, 'adjust'), t('fade', 'toolFade', <Blend />, 'fade'),
-      t('pos', 'toolPosition', <Move />, 'position'), flip, rotate, copy, del];
+    items = [split, t('filter', 'toolFilter', <Palette />, 'filter'), t('adjust', 'toolAdjust', <SlidersHorizontal />, 'adjust'), t('effects', 'toolEffects', <Sparkles />, 'effects'),
+      t('fade', 'toolFade', <Blend />, 'fade'), t('pos', 'toolPosition', <Move />, 'position'), t('crop', 'toolCrop', <Crop />, 'crop'), t('mask', 'toolMask', <Shapes />, 'mask'),
+      flip, rotate, copy, del];
   } else if (clip.kind === 'audio') {
     items = [split, t('volume', 'toolVolume', <AudioLines />, 'volume'), t('speed', 'toolSpeed', <Gauge />, 'speed'), t('fade', 'toolFade', <Blend />, 'fade'), copy, del];
   } else {

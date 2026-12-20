@@ -47,6 +47,9 @@ function ClipView({ clip, media, selected, zoom, locked, onDown }: {
       {showWave && media?.peaks && (
         <Wave peaks={media.peaks} from={clip.inPoint / mdur} to={(clip.inPoint + clip.duration * clip.speed) / mdur} color={clip.kind === 'audio' ? '#bff0d6' : 'rgba(255,255,255,.8)'} />
       )}
+      {clip.keyframes && [...new Set(Object.values(clip.keyframes).flatMap((l) => (l ?? []).map((k) => Math.round(k.t * 100) / 100)))].map((kt) => (
+        <i key={kt} className="kfmark" style={{ left: kt * zoom }} />
+      ))}
       {clip.fadeIn > 0 && <div className="fade-mark" style={{ width: clip.fadeIn * zoom, left: 0 }} />}
       {clip.fadeOut > 0 && <div className="fade-mark out" style={{ width: clip.fadeOut * zoom, right: 0 }} />}
       <div className="label">{clip.name}{clip.speed !== 1 ? ` · ${clip.speed.toFixed(2)}×` : ''}</div>

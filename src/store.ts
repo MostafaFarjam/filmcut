@@ -10,7 +10,7 @@ import { detectLang, translate, type Key, type Lang } from './i18n';
 export interface Toast { id: string; text: string; kind: 'info' | 'error' }
 export type MobileView = 'media' | 'stage' | 'props';
 export type LeftTab = 'media' | 'text';
-export type Tool = 'speed' | 'volume' | 'filter' | 'adjust' | 'fade' | 'position' | 'text' | 'canvas' | 'stickers';
+export type Tool = 'speed' | 'volume' | 'filter' | 'adjust' | 'fade' | 'position' | 'text' | 'canvas' | 'stickers' | 'crop' | 'mask' | 'effects' | 'chroma';
 
 interface State {
   project: Project;
@@ -31,6 +31,8 @@ interface State {
   loaded: boolean;
   activeTool: Tool | null;
   recording: boolean;
+  fonts: string[];
+  addFont: (name: string) => void;
 
   setTool: (t: Tool | null) => void;
   setRecording: (r: boolean) => void;
@@ -93,6 +95,8 @@ export const useStore = create<State>((set, get) => ({
   loaded: false,
   activeTool: null,
   recording: false,
+  fonts: [],
+  addFont: (name) => set((s) => (s.fonts.includes(name) ? s : { fonts: [...s.fonts, name] })),
 
   setTool: (activeTool) => set({ activeTool }),
   setRecording: (recording) => set({ recording }),

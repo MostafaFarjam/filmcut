@@ -1,15 +1,37 @@
 import { useStore } from './store';
-import type { Clip, MediaItem, Project } from './types';
-import { clamp, clipEnd, envelope, lookIsDefault, lookToFilter, projectDuration } from './ops';
+import type { Clip, MediaItem, Project, Transform } from './types';
+import { clamp, clipEnd, envelope, lookIsDefault, lookToFilter, projectDuration, transformAt } from './ops';
 
 export const FONT_STACK = '"Vazirmatn Variable","Inter Variable",system-ui,sans-serif';
+export const FONT_FAMILIES: Record<string, string> = {
+  sans: FONT_STACK,
+  serif: 'Georgia, "Times New Roman", "Vazirmatn Variable", serif',
+  mono: 'ui-monospace, Menlo, Consolas, "Vazirmatn Variable", monospace',
+  display: 'Impact, "Arial Black", "Vazirmatn Variable", sans-serif',
+  hand: '"Segoe Print", "Bradley Hand", "Comic Sans MS", "Vazirmatn Variable", cursive',
+};
+export const fontFamily = (key?: string) =>
+  !key ? FONT_STACK : key.startsWith('custom:') ? `"${key.slice(7)}", ${FONT_STACK}` : FONT_FAMILIES[key] ?? FONT_STACK;
+
+/** Small seeded generator so glitch/noise are stable for a given moment in time. */
+function rng(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 
 type MediaEl = HTMLVideoElement | HTMLAudioElement;
-interface Entry { el: MediaEl; mediaId: string; node?: MediaElementAudioSourceNode; gain?: GainNode }
+interface Entry { el: MediaEl; mediaId: string; node?: MediaElementAudioSourceNode; gain?: GainNode; enh?: boolean }
 export interface Bounds { cx: number; cy: number; w: number; h: number; rot: number }
 
-export interface ExportOptions { fps: number; videoBitsPerSecond: number; mimeType: string }
+export interface ExportOptions { fps: number; videoBitsPerSecond: number; mimeType: string; width: number; height: number }
 
 const supportsFilter = (() => {
   try { return 'filter' in document.createElement('canvas').getContext('2d')!; } catch { return false; }
@@ -52,10 +74,14 @@ class Engine {
     });
   }
 
+  private sizeOverride?: { w: number; h: number };
+
   private resize(p: Project) {
-    if (this.canvas.width !== p.width || this.canvas.height !== p.height) {
-      this.canvas.width = this.scratch.width = p.width;
-      this.canvas.height = this.scratch.height = p.height;
+    const w = this.sizeOverride?.w ?? p.width;
+    const h = this.sizeOverride?.h ?? p.height;
+    if (this.canvas.width !== w || this.canvas.height !== h) {
+      this.canvas.width = this.scratch.width = w;
+      this.canvas.height = this.scratch.height = h;
     }
   }
 
@@ -121,7 +147,27 @@ class Engine {
     if (!this.audio || e.node) return;
     e.node = this.audio.ctx.createMediaElementSource(e.el);
     e.gain = this.audio.ctx.createGain();
-    e.node.connect(e.gain).connect(this.audio.master);
+    e.node.connect(e.gain);
+    this.wire(e, false);
+  }
+
+  /** gain -> master, optionally through a voice clean-up chain (high-pass, presence boost, compressor). */
+  private wire(e: Entry, enhance: boolean) {
+    if (!this.audio || !e.gain) return;
+    const { ctx, master } = this.audio;
+    e.gain.disconnect();
+    if (enhance) {
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass'; hp.frequency.value = 90;
+      const presence = ctx.createBiquadFilter();
+      presence.type = 'peaking'; presence.frequency.value = 3200; presence.Q.value = 0.9; presence.gain.value = 3.5;
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -26; comp.ratio.value = 3.5; comp.attack.value = 0.005; comp.release.value = 0.18;
+      e.gain.connect(hp).connect(presence).connect(comp).connect(master);
+    } else {
+      e.gain.connect(master);
+    }
+    e.enh = enhance;
   }
 
   // ---------- transport ----------
@@ -215,6 +261,7 @@ class Engine {
           if (Math.abs(el.currentTime - target) > 0.02) el.currentTime = target;
         }
         if (e.gain) {
+          if (!!e.enh !== !!c.enhance) this.wire(e, !!c.enhance);
           const v = c.muted || muted.has(c.trackId) ? 0 : c.volume * envelope(c, t);
           e.gain.gain.value = v;
         }
@@ -248,17 +295,6 @@ class Engine {
     }
   }
 
-  private place(c: Clip, W: number, H: number) {
-    const { ctx } = this;
-    const tr = c.transform;
-    const cx = W / 2 + (tr.x / 100) * W;
-    const cy = H / 2 + (tr.y / 100) * H;
-    ctx.translate(cx, cy);
-    ctx.rotate((tr.rotation * Math.PI) / 180);
-    ctx.scale(tr.scale * (tr.flipX ? -1 : 1), tr.scale * (tr.flipY ? -1 : 1));
-    return { cx, cy };
-  }
-
   private sourceOf(c: Clip): { src: CanvasImageSource; sw: number; sh: number } | undefined {
     if (c.kind === 'video') {
       const el = this.entries.get(c.id)?.el as HTMLVideoElement | undefined;
@@ -270,7 +306,7 @@ class Engine {
     return undefined;
   }
 
-  /** InShot-style "blur background": a dimmed, blurred, zoomed copy of the picture behind everything. */
+  /** "Blur background": a dimmed, blurred, zoomed copy of the picture behind everything. */
   private drawBlurBackdrop(t: number) {
     const { project } = useStore.getState();
     const { ctx, canvas } = this;
@@ -303,34 +339,59 @@ class Engine {
     return new Promise((res) => c.toBlob((b) => res(b), 'image/png'));
   }
 
+  private place(tr: Transform, W: number, H: number) {
+    const { ctx } = this;
+    const cx = W / 2 + (tr.x / 100) * W;
+    const cy = H / 2 + (tr.y / 100) * H;
+    ctx.translate(cx, cy);
+    ctx.rotate((tr.rotation * Math.PI) / 180);
+    ctx.scale(tr.scale * (tr.flipX ? -1 : 1), tr.scale * (tr.flipY ? -1 : 1));
+    return { cx, cy };
+  }
+
   private drawVisual(c: Clip, t: number, media: Record<string, MediaItem>) {
     const { ctx, canvas } = this;
     const W = canvas.width;
     const H = canvas.height;
     const got = this.sourceOf(c);
     if (!got || !media[c.mediaId ?? '']) return;
-    const { src, sw, sh } = got;
-    const tr = c.transform;
-    const k = tr.fit === 'cover' ? Math.max(W / sw, H / sh) : Math.min(W / sw, H / sh);
-    const dw = sw * k;
-    const dh = sh * k;
+    const tr = transformAt(c, t);
+    const cr = c.crop;
+    const cl = clamp((cr?.l ?? 0) / 100, 0, 0.9);
+    const cRight = clamp((cr?.r ?? 0) / 100, 0, 0.9 - cl);
+    const ct = clamp((cr?.t ?? 0) / 100, 0, 0.9);
+    const cb = clamp((cr?.b ?? 0) / 100, 0, 0.9 - ct);
+    const sx = got.sw * cl;
+    const sy = got.sh * ct;
+    const sW = got.sw * (1 - cl - cRight);
+    const sH = got.sh * (1 - ct - cb);
+    const k = tr.fit === 'cover' ? Math.max(W / sW, H / sH) : Math.min(W / sW, H / sH);
+    const dw = sW * k;
+    const dh = sH * k;
     const alpha = clamp(tr.opacity * envelope(c, t), 0, 1);
     if (alpha <= 0) return;
 
     ctx.save();
     ctx.globalAlpha = alpha;
-    const { cx, cy } = this.place(c, W, H);
+    if (c.blend && c.blend !== 'source-over') ctx.globalCompositeOperation = c.blend;
+    const { cx, cy } = this.place(tr, W, H);
     const look = c.look;
-    if (lookIsDefault(look)) {
-      ctx.drawImage(src, -dw / 2, -dh / 2, dw, dh);
+    const fx = c.fx && c.fx.kind !== 'none' && c.fx.amount > 0 ? c.fx : undefined;
+    const chroma = c.chroma?.on ? c.chroma : undefined;
+    const mask = c.mask && c.mask !== 'none' ? c.mask : undefined;
+    if (lookIsDefault(look) && !fx && !chroma && !mask) {
+      ctx.drawImage(got.src, sx, sy, sW, sH, -dw / 2, -dh / 2, dw, dh);
     } else {
       const s = this.sctx;
       s.save();
+      s.setTransform(1, 0, 0, 1, 0, 0);
+      s.globalAlpha = 1;
       s.clearRect(0, 0, W, H);
       s.globalCompositeOperation = 'source-over';
       s.filter = supportsFilter ? lookToFilter(look, H / 1080) : 'none';
-      s.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      s.drawImage(got.src, sx, sy, sW, sH, (W - dw) / 2, (H - dh) / 2, dw, dh);
       s.filter = 'none';
+      if (chroma) this.applyChroma(chroma);
       s.globalCompositeOperation = 'source-atop';
       if (look.temperature !== 0) {
         const a = Math.abs(look.temperature) * 0.28;
@@ -345,6 +406,14 @@ class Engine {
         s.fillStyle = g;
         s.fillRect(0, 0, W, H);
       }
+      if (fx) this.applyFx(fx, t);
+      if (mask) {
+        s.globalCompositeOperation = 'destination-in';
+        s.globalAlpha = 1;
+        s.fillStyle = '#000';
+        this.maskPath(mask, W / 2, H / 2, Math.min(dw, W), Math.min(dh, H));
+        s.fill();
+      }
       s.restore();
       ctx.drawImage(this.scratch, -W / 2, -H / 2);
     }
@@ -354,19 +423,177 @@ class Engine {
     this.bounds.set(c.id, { cx, cy, w: bw * tr.scale, h: bh * tr.scale, rot: tr.rotation });
   }
 
+  /** Make pixels close to the key colour transparent (green screen). Works on the scratch canvas. */
+  private applyChroma(ch: { color: string; tolerance: number; softness: number }) {
+    const s = this.sctx;
+    const W = this.scratch.width;
+    const H = this.scratch.height;
+    const img = s.getImageData(0, 0, W, H);
+    const d = img.data;
+    const kr = parseInt(ch.color.slice(1, 3), 16);
+    const kg = parseInt(ch.color.slice(3, 5), 16);
+    const kb = parseInt(ch.color.slice(5, 7), 16);
+    const tol = ch.tolerance * 300;
+    const soft = Math.max(1, ch.softness * 200);
+    const tol2 = tol * tol;
+    const outer2 = (tol + soft) * (tol + soft);
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] === 0) continue;
+      const dr = d[i] - kr;
+      const dg = d[i + 1] - kg;
+      const db = d[i + 2] - kb;
+      const dist2 = dr * dr + dg * dg + db * db;
+      if (dist2 <= tol2) { d[i + 3] = 0; continue; }
+      if (dist2 < outer2) {
+        const a = (Math.sqrt(dist2) - tol) / soft;
+        d[i + 3] = d[i + 3] * a;
+        // Pull the key colour's spill out of the semi-transparent edge.
+        const avg = (d[i] + d[i + 2]) / 2;
+        if (kg > kr && kg > kb && d[i + 1] > avg) d[i + 1] = avg;
+      }
+    }
+    s.putImageData(img, 0, 0);
+  }
+
+  private noiseTile?: HTMLCanvasElement;
+  private tmp = document.createElement('canvas');
+
+  private applyFx(fx: { kind: string; amount: number }, t: number) {
+    const s = this.sctx;
+    const W = this.scratch.width;
+    const H = this.scratch.height;
+    const seed = Math.floor(t * 12);
+    const rnd = rng(seed * 9973 + 17);
+    const noise = (alpha: number) => {
+      if (!this.noiseTile) {
+        const n = document.createElement('canvas');
+        n.width = n.height = 256;
+        const nctx = n.getContext('2d')!;
+        const im = nctx.createImageData(256, 256);
+        for (let i = 0; i < im.data.length; i += 4) {
+          const v = Math.random() * 255;
+          im.data[i] = im.data[i + 1] = im.data[i + 2] = v;
+          im.data[i + 3] = 255;
+        }
+        nctx.putImageData(im, 0, 0);
+        this.noiseTile = n;
+      }
+      s.save();
+      s.globalCompositeOperation = 'source-atop';
+      s.globalAlpha = alpha;
+      s.translate(-Math.floor(rnd() * 256), -Math.floor(rnd() * 256));
+      s.fillStyle = s.createPattern(this.noiseTile, 'repeat')!;
+      s.fillRect(0, 0, W + 256, H + 256);
+      s.restore();
+    };
+    if (fx.kind === 'noise') {
+      noise(fx.amount * 0.55);
+    } else if (fx.kind === 'retro') {
+      s.save();
+      s.globalCompositeOperation = 'source-atop';
+      s.fillStyle = `rgba(255,190,110,${0.18 * fx.amount})`;
+      s.fillRect(0, 0, W, H);
+      s.fillStyle = `rgba(0,0,0,${0.28 * fx.amount})`;
+      const step = Math.max(3, Math.round((H / 1080) * 4));
+      for (let y = 0; y < H; y += step * 2) s.fillRect(0, y, W, step);
+      s.restore();
+      noise(fx.amount * 0.25);
+    } else if (fx.kind === 'glitch') {
+      const tmp = this.tmp;
+      tmp.width = W; tmp.height = H;
+      tmp.getContext('2d')!.drawImage(this.scratch, 0, 0);
+      const strength = fx.amount;
+      // Glitch comes in short bursts so it feels like a fault, not a constant wobble.
+      if (rnd() > 0.35 + (1 - strength) * 0.4) {
+        const n = 3 + Math.floor(rnd() * 5 * strength);
+        s.save();
+        s.globalCompositeOperation = 'source-over';
+        for (let i = 0; i < n; i++) {
+          const y = Math.floor(rnd() * H);
+          const h = Math.floor((0.01 + rnd() * 0.06) * H);
+          const dx = (rnd() - 0.5) * W * 0.12 * strength;
+          s.clearRect(0, y, W, h);
+          s.drawImage(tmp, 0, y, W, h, dx, y, W, h);
+        }
+        s.restore();
+      }
+      s.save();
+      s.globalCompositeOperation = 'lighten';
+      s.globalAlpha = 0.45 * strength;
+      if (supportsFilter) s.filter = 'hue-rotate(150deg) saturate(3)';
+      s.drawImage(tmp, W * 0.006 * strength, 0);
+      s.filter = 'none';
+      s.restore();
+    }
+  }
+
+  private maskPath(shape: string, cx: number, cy: number, w: number, h: number) {
+    const s = this.sctx;
+    const m = Math.min(w, h);
+    s.beginPath();
+    if (shape === 'circle') {
+      s.ellipse(cx, cy, m / 2, m / 2, 0, 0, Math.PI * 2);
+    } else if (shape === 'rounded') {
+      s.roundRect(cx - w / 2, cy - h / 2, w, h, m * 0.16);
+    } else if (shape === 'heart') {
+      const r = m / 2;
+      const x = cx;
+      const y = cy - r * 0.15;
+      s.moveTo(x, y + r * 0.95);
+      s.bezierCurveTo(x - r * 1.25, y + r * 0.2, x - r * 0.95, y - r * 0.95, x, y - r * 0.35);
+      s.bezierCurveTo(x + r * 0.95, y - r * 0.95, x + r * 1.25, y + r * 0.2, x, y + r * 0.95);
+      s.closePath();
+    } else if (shape === 'star') {
+      const R = m / 2;
+      for (let i = 0; i < 10; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+        const rad = i % 2 === 0 ? R : R * 0.45;
+        const px = cx + Math.cos(ang) * rad;
+        const py = cy + Math.sin(ang) * rad;
+        if (i === 0) s.moveTo(px, py); else s.lineTo(px, py);
+      }
+      s.closePath();
+    }
+  }
+
   private drawText(c: Clip, t: number) {
     const st = c.text;
     if (!st || !st.content.trim()) return;
     const { ctx, canvas } = this;
     const W = canvas.width;
     const H = canvas.height;
-    const alpha = clamp(c.transform.opacity * envelope(c, t), 0, 1);
+    const tr = transformAt(c, t);
+    let alpha = clamp(tr.opacity * envelope(c, t), 0, 1);
     if (alpha <= 0) return;
     const px = (st.size / 100) * H;
-    const font = `${st.weight} ${px}px ${FONT_STACK}`;
+    const family = fontFamily(st.font);
+    const font = `${st.weight} ${px}px ${family}`;
+
+    // Entry animation over the first part of the clip.
+    const entryDur = Math.min(0.6, c.duration / 3);
+    const p = clamp((t - c.start) / entryDur, 0, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    let content = st.content;
+    let dy = 0;
+    let extraScale = 1;
+    if (st.anim === 'slide') { dy = (1 - ease) * px * 1.6; alpha *= ease; }
+    else if (st.anim === 'pop') {
+      const back = 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2);
+      extraScale = Math.max(0.01, back);
+      alpha *= Math.min(1, p * 3);
+    } else if (st.anim === 'type') {
+      const chars = Array.from(content);
+      const typeDur = Math.min(c.duration * 0.6, chars.length * 0.06);
+      const shown = Math.ceil(chars.length * clamp((t - c.start) / Math.max(0.1, typeDur), 0, 1));
+      content = chars.slice(0, shown).join('');
+      if (!content) return;
+    }
+
     ctx.save();
     ctx.globalAlpha = alpha;
-    const { cx, cy } = this.place(c, W, H);
+    const { cx, cy } = this.place(tr, W, H);
+    ctx.translate(0, dy);
+    ctx.scale(extraScale, extraScale);
     ctx.font = font;
     ctx.textBaseline = 'middle';
     ctx.direction = RTL.test(st.content) ? 'rtl' : 'ltr';
@@ -374,7 +601,7 @@ class Engine {
 
     const maxW = W * 0.86;
     const lines: string[] = [];
-    for (const para of st.content.split('\n')) {
+    for (const para of content.split('\n')) {
       let line = '';
       for (const word of para.split(/\s+/)) {
         const test = line ? `${line} ${word}` : word;
@@ -413,8 +640,7 @@ class Engine {
       ctx.fillText(line, ax, y);
     });
     ctx.restore();
-    const s = c.transform.scale;
-    this.bounds.set(c.id, { cx, cy, w: (blockW + px * 0.8) * s, h: (blockH + px * 0.5) * s, rot: c.transform.rotation });
+    this.bounds.set(c.id, { cx, cy, w: (blockW + px * 0.8) * tr.scale, h: (blockH + px * 0.5) * tr.scale, rot: tr.rotation });
   }
 
   // ---------- export ----------
@@ -440,6 +666,8 @@ class Engine {
     await a.ctx.resume();
     const dur = this.duration;
     a.monitor.gain.value = 0;
+    this.sizeOverride = { w: opts.width, h: opts.height };
+    this.resize(useStore.getState().project);
     const stream = this.canvas.captureStream(opts.fps);
     a.dest.stream.getAudioTracks().forEach((tr) => stream.addTrack(tr));
     const rec = new MediaRecorder(stream, {
@@ -467,6 +695,9 @@ class Engine {
       await stopped;
       stream.getVideoTracks().forEach((tr) => tr.stop());
       a.monitor.gain.value = 1;
+      this.sizeOverride = undefined;
+      this.resize(useStore.getState().project);
+      this.schedule();
     }
     if (signal.aborted) throw new DOMException('Cancelled', 'AbortError');
     onProgress(1);

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Download, X } from 'lucide-react';
+import { Download, Share2, X } from 'lucide-react';
 import { useStore } from '../store';
 import { engine, supportedFormats } from '../engine';
 import { formatDuration, projectDuration } from '../ops';
@@ -19,6 +19,15 @@ function Modal({ children, onClose, label }: { children: React.ReactNode; onClos
 }
 
 const BPP = { standard: 0.09, high: 0.16, max: 0.28 } as const;
+const RES: Array<{ id: string; short: number; key: 'resProject' | 'res720' | 'res1080' | 'res1440' | 'res2160' }> = [
+  { id: 'project', short: 0, key: 'resProject' }, { id: '720', short: 720, key: 'res720' }, { id: '1080', short: 1080, key: 'res1080' },
+  { id: '1440', short: 1440, key: 'res1440' }, { id: '2160', short: 2160, key: 'res2160' },
+];
+const even = (n: number) => Math.max(2, Math.round(n / 2) * 2);
+
+function canShare(r: { blob: Blob; file: string }) {
+  try { return !!navigator.canShare?.({ files: [new File([r.blob], r.file, { type: r.blob.type })] }); } catch { return false; }
+}
 
 export function ExportDialog() {
   const open = useStore((s) => s.exportOpen);
@@ -28,10 +37,12 @@ export function ExportDialog() {
   const [name, setName] = useState('');
   const [fmt, setFmt] = useState('');
   const [quality, setQuality] = useState<keyof typeof BPP>('high');
+  const [res, setRes] = useState('project');
+  const [fps, setFps] = useState(0);
   const [state, setState] = useState<'idle' | 'running' | 'done' | 'error'>('idle');
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
-  const [result, setResult] = useState<{ url: string; file: string } | null>(null);
+  const [result, setResult] = useState<{ url: string; file: string; blob: Blob } | null>(null);
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -59,10 +70,15 @@ export function ExportDialog() {
     abort.current = ctl;
     setState('running'); setProgress(0);
     try {
-      const bits = Math.round(project.width * project.height * project.fps * BPP[quality]);
-      const blob = await engine.exportVideo({ fps: project.fps, videoBitsPerSecond: bits, mimeType: f.mime }, setProgress, ctl.signal);
+      const target = RES.find((r) => r.id === res)?.short ?? 0;
+      const k = target ? target / Math.min(project.width, project.height) : 1;
+      const width = even(project.width * k);
+      const height = even(project.height * k);
+      const rate = fps || project.fps;
+      const bits = Math.round(width * height * rate * BPP[quality]);
+      const blob = await engine.exportVideo({ fps: rate, videoBitsPerSecond: bits, mimeType: f.mime, width, height }, setProgress, ctl.signal);
       const file = `${name.trim() || 'video'}.${f.ext}`;
-      setResult({ url: URL.createObjectURL(blob), file });
+      setResult({ url: URL.createObjectURL(blob), file, blob });
       setState('done');
     } catch (e) {
       if ((e as Error).name === 'AbortError') { setState('idle'); return; }
@@ -89,7 +105,15 @@ export function ExportDialog() {
                 </button>
               ))}
             </div></div>
-          <p className="note">{project.width}×{project.height} · {project.fps} fps · {formatDuration(dur)}</p>
+          <div className="field"><div className="field-row"><label>{tr('exportResolution')}</label></div>
+            <select className="input" value={res} onChange={(e) => setRes(e.target.value)}>
+              {RES.map((r) => <option key={r.id} value={r.id}>{tr(r.key)}</option>)}
+            </select></div>
+          <div className="field"><div className="field-row"><label>{tr('exportFps')}</label></div>
+            <div className="seg">
+              {[0, 24, 30, 60].map((v) => <button key={v} aria-pressed={fps === v} onClick={() => setFps(v)}>{v === 0 ? project.fps : v}</button>)}
+            </div></div>
+          <p className="note">{formatDuration(dur)}</p>
           <p className="note">{tr('exportInfo', { d: formatDuration(dur) })}</p>
           {state === 'error' && <p className="note" style={{ color: 'var(--danger)' }}>{tr('exportFailed', { msg: error })}</p>}
           <div className="row"><button className="btn" onClick={close}>{tr('cancel')}</button>
@@ -105,6 +129,7 @@ export function ExportDialog() {
         <>
           <p>{tr('exportDone')}</p>
           <div className="row"><button className="btn" onClick={close}>{tr('close')}</button>
+            {canShare(result!) && <button className="btn" onClick={() => void navigator.share({ files: [new File([result!.blob], result!.file, { type: result!.blob.type })] }).catch(() => undefined)}><Share2 />{tr('share')}</button>}
             <a className="btn primary" href={result!.url} download={result!.file} style={{ textDecoration: 'none' }}><Download />{tr('download')}</a></div>
         </>
       )}

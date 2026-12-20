@@ -238,6 +238,15 @@ input[type='color']::-webkit-color-swatch { border: 0; border-radius: 5px; }
 .emoji { font-size: 22px; height: 40px; border: 0; background: var(--raised); border-radius: 8px; }
 .emoji:hover { background: var(--raised-2); }
 
+/* ---------- keyframes, wrapped segments ---------- */
+.field-end { display: inline-flex; align-items: center; gap: 8px; }
+.kf { width: 12px; height: 12px; padding: 0; border: 1.5px solid var(--muted); background: transparent; transform: rotate(45deg); border-radius: 2px; }
+.kf:hover { border-color: var(--amber); }
+.kf.on { background: var(--amber); border-color: var(--amber); }
+.kfmark { position: absolute; bottom: 3px; width: 8px; height: 8px; margin-left: -4px; background: var(--amber); transform: rotate(45deg); border-radius: 1.5px; pointer-events: none; z-index: 4; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5); }
+.seg.wrap { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); }
+select.input option { background: var(--panel); }
+
 /* ---------- narrow screens ---------- */
 @media (max-width: 1000px) {
   body { overflow: auto; }

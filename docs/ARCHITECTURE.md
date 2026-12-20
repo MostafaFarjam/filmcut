@@ -67,7 +67,20 @@ integer ticks; that is a future improvement if frame-exact interchange is ever n
 * Tested: pure logic with unit tests, type-check and production build. The interactive UI has **not** been exercised
   in an automated browser test yet.
 
-## Not done yet from the InShot list
+## Added from the InShot feature list (second pass)
+Keyframes (`ops.evalKf`, eased, unit-tested), crop, masks, blend modes, chroma key, glitch/grain/VHS effects, text fonts
+and entrance animation, detach audio, voice clean-up (Web Audio: high-pass + presence EQ + compressor), export size/fps.
+
+Honest notes: chroma key works per pixel in JavaScript, so it is slow on large frames. "Enhance voice" is EQ and
+compression, **not** AI noise removal. Glitch/VHS are procedural approximations, not InShot's effect packs.
+
+## Still not done from the InShot list
+Auto-captions, text-to-speech, voice changer, AI background removal / object removal / upscaling / expand,
+AI cut (silence removal), smart tracking, stabiliser, reverse playback, speed curves, clone effect, beat-synced effects,
+collage maker, and real transitions between clips. The AI items need an on-device model (e.g. Whisper via WebGPU)
+or a paid server, which is a product decision; the rest are buildable.
+
+## Older note: not done yet from the InShot list
 Reverse playback, chroma key (green screen), speed ramping/curves, transitions between clips, motion-tracked
 stickers, animated text, audio effects, and a picture-in-picture preset. Reverse and chroma key are feasible
 (frame cache / per-pixel shader) but were left out to keep this release small.

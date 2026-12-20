@@ -16,6 +16,14 @@ export interface Transform {
   flipY?: boolean;
 }
 
+export type KfProp = 'x' | 'y' | 'scale' | 'rotation' | 'opacity';
+export interface Keyframe { t: number; v: number } // t is seconds from the clip start
+export type Blend = 'source-over' | 'multiply' | 'screen' | 'overlay' | 'lighten' | 'darken' | 'difference' | 'soft-light' | 'color-dodge';
+export type MaskShape = 'none' | 'circle' | 'rounded' | 'heart' | 'star';
+export interface Crop { l: number; r: number; t: number; b: number } // percent
+export interface Chroma { on: boolean; color: string; tolerance: number; softness: number }
+export interface Fx { kind: 'none' | 'glitch' | 'noise' | 'retro'; amount: number }
+
 export interface Look {
   brightness: number; // 1 = unchanged
   contrast: number; // 1 = unchanged
@@ -40,6 +48,8 @@ export interface TextStyle {
   /** Outline colour, or '' for none. */
   outline: string;
   shadow: boolean;
+  font?: string;
+  anim?: 'none' | 'slide' | 'pop' | 'type';
 }
 
 export interface Clip {
@@ -62,6 +72,14 @@ export interface Clip {
   transform: Transform;
   look: Look;
   text?: TextStyle;
+  crop?: Crop;
+  mask?: MaskShape;
+  blend?: Blend;
+  chroma?: Chroma;
+  fx?: Fx;
+  keyframes?: Partial<Record<KfProp, Keyframe[]>>;
+  /** Voice clean-up: high-pass, presence boost and compression. */
+  enhance?: boolean;
 }
 
 export interface Track {

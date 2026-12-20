@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  defaultLook, defaultTransform, envelope, findFreeStart, formatTimecode, lookToFilter,
+  defaultLook, defaultTransform, envelope, evalKf, setKf, removeKf, hasKfAt, transformAt, findFreeStart, formatTimecode, lookToFilter,
   rippleDelete, setClipSpeed, snapMove, splitClip, trimClipEnd, trimClipStart,
 } from './ops';
 import type { Clip } from './types';
@@ -92,4 +92,36 @@ describe('misc', () => {
     expect(lookToFilter({ ...defaultLook(), contrast: 1.2, blur: 2 }, 2)).toBe('contrast(1.2) blur(4.00px)');
   });
   it('formats timecode', () => expect(formatTimecode(61.5, 30)).toBe('01:01:15'));
+});
+
+describe('keyframes', () => {
+  const kfs = [{ t: 0, v: 0 }, { t: 2, v: 100 }];
+  it('holds before and after the keys', () => {
+    expect(evalKf(kfs, -1, 5)).toBe(0);
+    expect(evalKf(kfs, 9, 5)).toBe(100);
+  });
+  it('eases between keys and hits the midpoint', () => {
+    expect(evalKf(kfs, 1, 5)).toBeCloseTo(50);
+    expect(evalKf(kfs, 0.5, 5)).toBeLessThan(25);
+  });
+  it('falls back to the plain value without keys', () => expect(evalKf(undefined, 1, 7)).toBe(7));
+  it('adds, replaces and removes a key near the same time', () => {
+    const a = setKf(kfs, 1, 40, 0.02);
+    expect(a).toHaveLength(3);
+    expect(setKf(a, 1.01, 60, 0.02)).toHaveLength(3);
+    expect(hasKfAt(a, 1, 0.02)).toBe(true);
+    expect(removeKf(a, 1, 0.02)).toHaveLength(2);
+  });
+  it('animates the transform relative to the clip start', () => {
+    const c = mk({ start: 10, keyframes: { x: kfs } });
+    expect(transformAt(c, 11).x).toBeCloseTo(50);
+    const plain = mk();
+    expect(transformAt(plain, 11)).toBe(plain.transform);
+  });
+  it('splitting keeps the animation continuous', () => {
+    const [a, b] = splitClip(mk({ start: 0, duration: 4, keyframes: { x: kfs } }), 1)!;
+    expect(a.keyframes!.x!.at(-1)!.v).toBeCloseTo(50);
+    expect(b.keyframes!.x![0]).toEqual({ t: 0, v: expect.closeTo(50) });
+    expect(evalKf(b.keyframes!.x, 1, 0)).toBeCloseTo(100);
+  });
 });

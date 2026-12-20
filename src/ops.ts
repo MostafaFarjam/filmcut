@@ -1,4 +1,4 @@
-import type { Clip, Look, Project, Transform, TextStyle, Track } from './types';
+import type { Clip, Keyframe, KfProp, Look, Project, Transform, TextStyle, Track } from './types';
 
 export const MIN_DUR = 0.1;
 
@@ -117,7 +117,8 @@ export const mediaLimitEnd = (c: Clip, mediaDuration: number) =>
 export function splitClip(c: Clip, t: number): [Clip, Clip] | null {
   if (t <= c.start + MIN_DUR || t >= clipEnd(c) - MIN_DUR) return null;
   const d1 = t - c.start;
-  const a: Clip = { ...c, duration: d1, fadeOut: 0 };
+  const [kl, kr] = splitKeyframes(c.keyframes, d1);
+  const a: Clip = { ...c, duration: d1, fadeOut: 0, keyframes: kl };
   const b: Clip = {
     ...c,
     id: uid(),
@@ -125,6 +126,7 @@ export function splitClip(c: Clip, t: number): [Clip, Clip] | null {
     duration: c.duration - d1,
     inPoint: c.inPoint + d1 * c.speed,
     fadeIn: 0,
+    keyframes: kr,
   };
   return [a, b];
 }
@@ -210,3 +212,62 @@ export function formatDuration(t: number): string {
 
 export const frameStep = (fps: number) => 1 / fps;
 export const toFrame = (t: number, fps: number) => Math.round(t * fps) / fps;
+
+// ---------- keyframes ----------
+export const KF_PROPS: KfProp[] = ['x', 'y', 'scale', 'rotation', 'opacity'];
+
+/** Value of an animated property `rel` seconds after the clip start (smooth ease between keys). */
+export function evalKf(kfs: Keyframe[] | undefined, rel: number, fallback: number): number {
+  if (!kfs || kfs.length === 0) return fallback;
+  if (rel <= kfs[0].t) return kfs[0].v;
+  const last = kfs[kfs.length - 1];
+  if (rel >= last.t) return last.v;
+  for (let i = 0; i < kfs.length - 1; i++) {
+    const a = kfs[i];
+    const b = kfs[i + 1];
+    if (rel >= a.t && rel <= b.t) {
+      const u = (rel - a.t) / (b.t - a.t || 1);
+      const e = u * u * (3 - 2 * u);
+      return a.v + (b.v - a.v) * e;
+    }
+  }
+  return fallback;
+}
+
+export function transformAt(c: Pick<Clip, 'transform' | 'keyframes' | 'start'>, t: number): Transform {
+  const k = c.keyframes;
+  if (!k) return c.transform;
+  const rel = t - c.start;
+  const tr = c.transform;
+  return {
+    ...tr,
+    x: evalKf(k.x, rel, tr.x), y: evalKf(k.y, rel, tr.y), scale: evalKf(k.scale, rel, tr.scale),
+    rotation: evalKf(k.rotation, rel, tr.rotation), opacity: evalKf(k.opacity, rel, tr.opacity),
+  };
+}
+
+export const hasKfAt = (kfs: Keyframe[] | undefined, rel: number, eps: number) => !!kfs?.some((k) => Math.abs(k.t - rel) <= eps);
+
+export function setKf(kfs: Keyframe[] | undefined, rel: number, v: number, eps: number): Keyframe[] {
+  const rest = (kfs ?? []).filter((k) => Math.abs(k.t - rel) > eps);
+  return [...rest, { t: Math.max(0, rel), v }].sort((a, b) => a.t - b.t);
+}
+
+export function removeKf(kfs: Keyframe[] | undefined, rel: number, eps: number): Keyframe[] {
+  return (kfs ?? []).filter((k) => Math.abs(k.t - rel) > eps);
+}
+
+/** Keep keyframes inside the clip after a split: the right half re-bases its times. */
+export function splitKeyframes(kfs: Clip['keyframes'], at: number): [Clip['keyframes'], Clip['keyframes']] {
+  if (!kfs) return [undefined, undefined];
+  const left: NonNullable<Clip['keyframes']> = {};
+  const right: NonNullable<Clip['keyframes']> = {};
+  for (const p of KF_PROPS) {
+    const list = kfs[p];
+    if (!list?.length) continue;
+    const vAt = evalKf(list, at, list[0].v);
+    left[p] = [...list.filter((k) => k.t < at), { t: at, v: vAt }];
+    right[p] = [{ t: 0, v: vAt }, ...list.filter((k) => k.t > at).map((k) => ({ t: k.t - at, v: k.v }))];
+  }
+  return [left, right];
+}

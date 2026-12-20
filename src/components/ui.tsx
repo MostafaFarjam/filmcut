@@ -37,17 +37,17 @@ function useGesture() {
 
 interface SliderProps {
   label: string; value: number; min: number; max: number; step?: number;
-  onChange: (v: number) => void; format?: (v: number) => string; resetTo?: number;
+  onChange: (v: number) => void; format?: (v: number) => string; resetTo?: number; extra?: ReactNode;
 }
 
-export function Slider({ label, value, min, max, step = 0.01, onChange, format, resetTo }: SliderProps) {
+export function Slider({ label, value, min, max, step = 0.01, onChange, format, resetTo, extra }: SliderProps) {
   const g = useGesture();
   const id = useRef(Math.random().toString(36).slice(2));
   return (
     <div className="field">
       <div className="field-row">
         <label htmlFor={id.current} onDoubleClick={() => { if (resetTo !== undefined) { useStore.getState().checkpoint(); onChange(resetTo); } }}>{label}</label>
-        <output>{format ? format(value) : value}</output>
+        <span className="field-end">{extra}<output>{format ? format(value) : value}</output></span>
       </div>
       <input
         id={id.current} type="range" min={min} max={max} step={step} value={value}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { engine, canvasFilterSupported } from '../engine';
 import { useStore, selectedClipOf } from '../store';
-import { clipEnd } from '../ops';
+import { clipEnd, setKf, transformAt } from '../ops';
 
 export function Stage() {
   const host = useRef<HTMLDivElement>(null);
@@ -45,15 +45,30 @@ export function Stage() {
     if (!c || c.kind === 'audio' || !engine.bounds.has(c.id)) { engine.toggle(); return; }
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const sx = e.clientX; const sy = e.clientY;
-    const ox = c.transform.x; const oy = c.transform.y;
+    const cur = transformAt(c, s.playhead);
+    const ox = cur.x; const oy = cur.y;
+    const rel = Math.max(0, s.playhead - c.start);
+    const eps = 0.5 / s.project.fps;
     let moved = false;
     const move = (ev: PointerEvent) => {
       const dx = ev.clientX - sx; const dy = ev.clientY - sy;
       if (!moved && Math.hypot(dx, dy) < 4) return;
       if (!moved) { moved = true; useStore.getState().checkpoint(); }
-      useStore.getState().updateClip(c.id, (x) => ({
-        ...x, transform: { ...x.transform, x: Math.round((ox + (dx / rect.width) * 100) * 10) / 10, y: Math.round((oy + (dy / rect.height) * 100) * 10) / 10 },
-      }), false);
+      const nx = Math.round((ox + (dx / rect.width) * 100) * 10) / 10;
+      const ny = Math.round((oy + (dy / rect.height) * 100) * 10) / 10;
+      // Animated properties are edited as a keyframe at the playhead; others change the base value.
+      useStore.getState().updateClip(c.id, (x) => {
+        const k = x.keyframes;
+        return {
+          ...x,
+          transform: { ...x.transform, ...(k?.x?.length ? {} : { x: nx }), ...(k?.y?.length ? {} : { y: ny }) },
+          keyframes: k && (k.x?.length || k.y?.length) ? {
+            ...k,
+            ...(k.x?.length ? { x: setKf(k.x, rel, nx, eps) } : {}),
+            ...(k.y?.length ? { y: setKf(k.y, rel, ny, eps) } : {}),
+          } : k,
+        };
+      }, false);
     };
     const up = () => {
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
