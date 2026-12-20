@@ -1,0 +1,33 @@
+name: Release (Windows)
+# Builds the Windows installer and portable .exe on a real Windows machine.
+# Run it by pushing a tag like v0.1.0, or manually from the Actions tab.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: filmcut-windows
+          path: |
+            release/FilmCut-Setup-*.exe
+            release/FilmCut-Portable-*.exe
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/FilmCut-Setup-*.exe
+            release/FilmCut-Portable-*.exe
+          generate_release_notes: true
