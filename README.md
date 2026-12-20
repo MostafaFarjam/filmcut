@@ -8,6 +8,7 @@ Simple like [OpenCut](https://github.com/OpenCut-app/OpenCut), capable like [Fil
 with a phone-style tool strip inspired by InShot. Everything you need is on one screen; advanced controls appear only
 when you select a clip.
 
+[![Open in browser](https://img.shields.io/badge/Open-in%20your%20browser-ffb84d?style=for-the-badge&logo=cloudflare&logoColor=white)](https://filmcut.mostafa8farjam.workers.dev/)
 [![Download for Windows](https://img.shields.io/badge/Download-Windows%20installer-5b8cff?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MostafaFarjam/filmcut/releases/latest/download/FilmCut-Setup.exe)
 [![Portable](https://img.shields.io/badge/Portable-no%20install-2f8a5e?style=for-the-badge)](https://github.com/MostafaFarjam/filmcut/releases/latest/download/FilmCut-Portable.exe)
 
@@ -31,7 +32,8 @@ These links always point to the newest version. All versions: [Releases page](ht
 
 * 64-bit Windows. Works offline.
 
-Prefer the browser? Run it locally (below) or deploy the website to Cloudflare.
+**Prefer the browser?** Use it online, nothing to install: **<https://filmcut.mostafa8farjam.workers.dev/>**
+You can also run it locally (below) or deploy your own copy to Cloudflare.
 
 ## What you can do
 
@@ -105,7 +107,7 @@ git push origin v0.2.0   # the download links above then serve the new version
 
 ## Put the website online with Cloudflare
 
-It is a static site, so no server is needed.
+The live site is at <https://filmcut.mostafa8farjam.workers.dev/> (hosted on Cloudflare Workers). It is a static site, so no server is needed.
 
 * **Dashboard (easiest):** Workers & Pages → Create → connect this repository. Build command `npm run build`,
   output directory `dist`.

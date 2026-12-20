@@ -10,6 +10,7 @@
 و با نوار ابزار پایینیِ موبایلی به سبک InShot. همه‌چیز روی یک صفحه است و کنترل‌های پیشرفته فقط وقتی کلیپی را انتخاب کنید
 ظاهر می‌شوند.
 
+[![باز کردن در مرورگر](https://img.shields.io/badge/Open-in%20your%20browser-ffb84d?style=for-the-badge&logo=cloudflare&logoColor=white)](https://filmcut.mostafa8farjam.workers.dev/)
 [![دانلود برای ویندوز](https://img.shields.io/badge/Download-Windows%20installer-5b8cff?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MostafaFarjam/filmcut/releases/latest/download/FilmCut-Setup.exe)
 [![نسخهٔ قابل‌حمل](https://img.shields.io/badge/Portable-no%20install-2f8a5e?style=for-the-badge)](https://github.com/MostafaFarjam/filmcut/releases/latest/download/FilmCut-Portable.exe)
 
@@ -34,7 +35,8 @@
 
 * ویندوز ۶۴ بیتی. آفلاین کار می‌کند.
 
-نسخهٔ مرورگر را ترجیح می‌دهید؟ به‌صورت محلی اجرا کنید (پایین‌تر) یا سایت را روی Cloudflare بگذارید.
+**نسخهٔ مرورگر را ترجیح می‌دهید؟** آنلاین استفاده کنید، بدون نصب: **<https://filmcut.mostafa8farjam.workers.dev/>**
+می‌توانید به‌صورت محلی هم اجرا کنید (پایین‌تر) یا نسخهٔ خودتان را روی Cloudflare بگذارید.
 
 ## چه کارهایی می‌شود کرد
 
@@ -108,7 +110,7 @@ git push origin v0.2.0   # لینک‌های دانلود بالا بعد از �
 
 ## گذاشتن سایت روی Cloudflare
 
-سایت استاتیک است و به سرور نیاز ندارد.
+سایت زنده روی <https://filmcut.mostafa8farjam.workers.dev/> است (میزبانی با Cloudflare Workers). سایت استاتیک است و به سرور نیاز ندارد.
 
 * **داشبورد (ساده‌ترین):** Workers & Pages ← Create ← اتصال این ریپو. دستور build: `npm run build` و پوشهٔ خروجی: `dist`.
 * **خط فرمان:** `npx wrangler login` و بعد `npm run deploy`.
