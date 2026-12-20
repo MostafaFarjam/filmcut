@@ -8,6 +8,9 @@ Simple like [OpenCut](https://github.com/OpenCut-app/OpenCut), capable like [Fil
 with a phone-style tool strip inspired by InShot. Everything you need is on one screen; advanced controls appear only
 when you select a clip.
 
+[![Download for Windows](https://img.shields.io/badge/Download-Windows%20installer-5b8cff?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MostafaFarjam/filmcut/releases/latest/download/FilmCut-Setup.exe)
+[![Portable](https://img.shields.io/badge/Portable-no%20install-2f8a5e?style=for-the-badge)](https://github.com/MostafaFarjam/filmcut/releases/latest/download/FilmCut-Portable.exe)
+
 Interface languages: **English** and **فارسی** (full right-to-left layout), switchable at any time.
 
 > **Status: early (v0.1).** The logic is unit-tested and the app builds, but the interface has not yet been through
@@ -15,16 +18,20 @@ Interface languages: **English** and **فارسی** (full right-to-left layout),
 
 ## Download (Windows)
 
-Get the latest `.exe` from the [Releases page](../../releases/latest):
-
-| File | What it is |
+| | Link |
 |---|---|
-| `FilmCut-Setup-x.y.z.exe` | Installer. Lets you choose the folder; adds Desktop and Start-menu shortcuts. |
-| `FilmCut-Portable-x.y.z.exe` | No installation. Double-click to run. |
+| **Installer** (choose a folder, adds Desktop and Start-menu shortcuts) | [**FilmCut-Setup.exe**](https://github.com/MostafaFarjam/filmcut/releases/latest/download/FilmCut-Setup.exe) |
+| **Portable** (no installation, double-click to run) | [**FilmCut-Portable.exe**](https://github.com/MostafaFarjam/filmcut/releases/latest/download/FilmCut-Portable.exe) |
 
-* The files are **not code-signed**, so Windows SmartScreen may warn on first run: choose *More info → Run anyway*.
+These links always point to the newest version. All versions: [Releases page](https://github.com/MostafaFarjam/filmcut/releases).
+
+1. Download **FilmCut-Setup.exe** and run it.
+2. If Windows shows a blue *SmartScreen* window, click **More info → Run anyway** (the file is not code-signed, which costs money).
+3. Open **FilmCut** from the Desktop or Start menu.
+
 * 64-bit Windows. Works offline.
-* If the repository is private, the Releases page is only visible to people with access to it.
+* While this repository is **private**, these links only work for people who are signed in to GitHub with access to it.
+  Make the repository public to let anyone download.
 
 Prefer the browser? Run it locally (below) or deploy the website to Cloudflare.
 
@@ -91,11 +98,11 @@ Use a current Chrome, Edge, Firefox or Safari. Chrome and Edge give the full fea
 
 ## Publish a release
 
-Push a version tag; GitHub Actions builds the Windows `.exe` files on a Windows machine and attaches them to a release:
+Set the new `version` in `package.json`, then push a matching tag; GitHub Actions builds the Windows `.exe` files on a Windows machine and attaches them to a release:
 
 ```bash
 git tag v0.2.0
-git push origin v0.2.0
+git push origin v0.2.0   # the download links above then serve the new version
 ```
 
 ## Put the website online with Cloudflare

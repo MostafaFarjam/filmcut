@@ -1,6 +1,6 @@
 {
   "name": "filmcut",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "A simple, fast, in-browser video editor. Simple like OpenCut, capable like FilmCraft.",
@@ -72,10 +72,10 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "artifactName": "FilmCut-Setup-${version}.exe"
+      "artifactName": "FilmCut-Setup.exe"
     },
     "portable": {
-      "artifactName": "FilmCut-Portable-${version}.exe"
+      "artifactName": "FilmCut-Portable.exe"
     }
   }
 }

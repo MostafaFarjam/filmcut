@@ -10,6 +10,9 @@
 و با نوار ابزار پایینیِ موبایلی به سبک InShot. همه‌چیز روی یک صفحه است و کنترل‌های پیشرفته فقط وقتی کلیپی را انتخاب کنید
 ظاهر می‌شوند.
 
+[![دانلود برای ویندوز](https://img.shields.io/badge/Download-Windows%20installer-5b8cff?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MostafaFarjam/filmcut/releases/latest/download/FilmCut-Setup.exe)
+[![نسخهٔ قابل‌حمل](https://img.shields.io/badge/Portable-no%20install-2f8a5e?style=for-the-badge)](https://github.com/MostafaFarjam/filmcut/releases/latest/download/FilmCut-Portable.exe)
+
 زبان رابط: **فارسی** (با چیدمان کامل راست‌به‌چپ) و **انگلیسی**؛ هر لحظه قابل تغییر.
 
 > **وضعیت: اولیه (نسخهٔ ۰٫۱).** منطق برنامه با تست خودکار بررسی شده و برنامه ساخته می‌شود، ولی رابط هنوز تست خودکار در
@@ -17,17 +20,21 @@
 
 ## دانلود (ویندوز)
 
-آخرین فایل `.exe` را از [صفحهٔ Releases](../../releases/latest) بگیرید:
-
-| فایل | توضیح |
+| | لینک |
 |---|---|
-| `FilmCut-Setup-x.y.z.exe` | نصب‌کننده. پوشهٔ نصب را می‌پرسد و میان‌بر دسکتاپ و منوی استارت می‌سازد. |
-| `FilmCut-Portable-x.y.z.exe` | بدون نصب. با دابل‌کلیک اجرا می‌شود. |
+| **نصب‌کننده** (پوشه را انتخاب می‌کنید؛ میان‌بر دسکتاپ و منوی استارت می‌سازد) | [**FilmCut-Setup.exe**](https://github.com/MostafaFarjam/filmcut/releases/latest/download/FilmCut-Setup.exe) |
+| **قابل‌حمل** (بدون نصب؛ با دابل‌کلیک اجرا می‌شود) | [**FilmCut-Portable.exe**](https://github.com/MostafaFarjam/filmcut/releases/latest/download/FilmCut-Portable.exe) |
 
-* فایل‌ها **امضای دیجیتال ندارند**، پس ویندوز در اولین اجرا ممکن است هشدار SmartScreen بدهد:
-  «More info» و بعد «Run anyway» را بزنید.
+این لینک‌ها همیشه به جدیدترین نسخه می‌رسند. همهٔ نسخه‌ها: [صفحهٔ Releases](https://github.com/MostafaFarjam/filmcut/releases).
+
+۱. فایل **FilmCut-Setup.exe** را دانلود و اجرا کنید.
+۲. اگر ویندوز پنجرهٔ آبی *SmartScreen* نشان داد، روی **More info** و بعد **Run anyway** بزنید
+   (فایل امضای دیجیتال ندارد و امضا پولی است).
+۳. **FilmCut** را از دسکتاپ یا منوی استارت باز کنید.
+
 * ویندوز ۶۴ بیتی. آفلاین کار می‌کند.
-* اگر ریپو خصوصی باشد، صفحهٔ Releases فقط برای کسانی دیده می‌شود که به ریپو دسترسی دارند.
+* تا وقتی این ریپو **خصوصی** است، لینک‌ها فقط برای کسانی کار می‌کنند که در گیت‌هاب وارد شده‌اند و به ریپو دسترسی دارند.
+  برای اینکه همه بتوانند دانلود کنند، ریپو را عمومی کنید.
 
 نسخهٔ مرورگر را ترجیح می‌دهید؟ به‌صورت محلی اجرا کنید (پایین‌تر) یا سایت را روی Cloudflare بگذارید.
 
@@ -94,11 +101,11 @@ npm run dist:win     # ساخت نصب‌کنندهٔ ویندوز (بهتر ا�
 
 ## انتشار نسخهٔ جدید
 
-یک تگ نسخه بزنید؛ GitHub Actions فایل‌های `.exe` ویندوز را روی یک ماشین ویندوزی می‌سازد و به Release اضافه می‌کند:
+نسخهٔ جدید را در `package.json` بنویسید و تگ هم‌نام آن را بزنید؛ GitHub Actions فایل‌های `.exe` ویندوز را روی یک ماشین ویندوزی می‌سازد و به Release اضافه می‌کند:
 
 ```bash
 git tag v0.2.0
-git push origin v0.2.0
+git push origin v0.2.0   # لینک‌های دانلود بالا بعد از آن نسخهٔ جدید را می‌دهند
 ```
 
 ## گذاشتن سایت روی Cloudflare
