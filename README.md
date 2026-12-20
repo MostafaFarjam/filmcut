@@ -30,8 +30,6 @@ These links always point to the newest version. All versions: [Releases page](ht
 3. Open **FilmCut** from the Desktop or Start menu.
 
 * 64-bit Windows. Works offline.
-* While this repository is **private**, these links only work for people who are signed in to GitHub with access to it.
-  Make the repository public to let anyone download.
 
 Prefer the browser? Run it locally (below) or deploy the website to Cloudflare.
 
