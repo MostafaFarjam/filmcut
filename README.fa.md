@@ -14,6 +14,8 @@
 [![دانلود برای ویندوز](https://img.shields.io/badge/Download-Windows%20installer-5b8cff?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MostafaFarjam/filmcut/releases/latest/download/FilmCut-Setup.exe)
 [![نسخهٔ قابل‌حمل](https://img.shields.io/badge/Portable-no%20install-2f8a5e?style=for-the-badge)](https://github.com/MostafaFarjam/filmcut/releases/latest/download/FilmCut-Portable.exe)
 
+طراحی: **نئوبروتالیسم سیاه‌وسفید** (خطوط ضخیم، سایه‌های سخت) با کلید تم روشن/تاریک.
+
 زبان رابط: **فارسی** (با چیدمان کامل راست‌به‌چپ) و **انگلیسی**؛ هر لحظه قابل تغییر.
 
 > **وضعیت: اولیه (نسخهٔ ۰٫۱).** منطق برنامه با تست خودکار بررسی شده و برنامه ساخته می‌شود، ولی رابط هنوز تست خودکار در

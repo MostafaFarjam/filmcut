@@ -29,6 +29,14 @@ the same data model as the desktop panels, so nothing is duplicated.
 Rules we kept: sentence-case plain words ("Fade in", not "Opacity ramp"); one primary button per screen;
 defaults that work (first clip sets the frame shape; clips snap; fades are optional).
 
+## Visual design
+Neubrutalism in strict black and white: 2.5 px outlines, hard offset shadows with no blur, flat fills, uppercase
+labels, buttons that "press in" on click. All colour comes from CSS variables in `src/styles.css`;
+`[data-theme='dark']` swaps them so the same layout renders white-on-black. Timeline clips are told apart by fill
+pattern instead of colour (solid = video, grey = photo, dots = audio, stripes = text). Fonts: Space Grotesk for Latin,
+Vazirmatn for Persian. The only colour left in the interface is the filter-preview swatch, because it shows what a
+colour filter does.
+
 ## Code map
 
 | File | Job |

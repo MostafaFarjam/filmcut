@@ -19,7 +19,7 @@ function createWindow() {
     height: 900,
     minWidth: 900,
     minHeight: 600,
-    backgroundColor: '#0b0f1a',
+    backgroundColor: '#efefef',
     title: 'FilmCut',
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     autoHideMenuBar: true,

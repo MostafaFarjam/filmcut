@@ -251,6 +251,7 @@ const en = {
   res2160: '4K Ultra HD',
   exportFps: 'Frame rate',
   share: 'Share',
+  theme: 'Switch light / dark',
 };
 
 const fa: Record<keyof typeof en, string> = {
@@ -504,6 +505,7 @@ const fa: Record<keyof typeof en, string> = {
   res2160: '4K Ultra HD',
   exportFps: 'نرخ فریم',
   share: 'اشتراک‌گذاری',
+  theme: 'تغییر تم روشن / تاریک',
 };
 
 export type Key = keyof typeof en;

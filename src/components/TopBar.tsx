@@ -1,4 +1,4 @@
-import { Download, Keyboard, Languages, Redo2, Undo2, FilePlus2 } from 'lucide-react';
+import { Download, Keyboard, Languages, Moon, Redo2, Sun, Undo2, FilePlus2 } from 'lucide-react';
 import { useStore } from '../store';
 import { Tip } from './ui';
 import { clearAll } from '../storage';
@@ -9,6 +9,7 @@ export function TopBar() {
   const canUndo = useStore((s) => s.past.length > 0);
   const canRedo = useStore((s) => s.future.length > 0);
   const lang = useStore((s) => s.lang);
+  const theme = useStore((s) => s.theme);
   const tr = useStore((s) => s.tr);
   const clips = useStore((s) => s.project.clips.length);
 
@@ -22,7 +23,7 @@ export function TopBar() {
   return (
     <header className="topbar">
       <div className="brand">
-        <svg viewBox="0 0 64 64" aria-hidden><rect width="64" height="64" rx="14" fill="#1a2236" /><path d="M14 22h36M14 42h36" stroke="#5b8cff" strokeWidth="5" strokeLinecap="round" /><path d="M26 14l-6 36M44 14l-6 36" stroke="#ffb84d" strokeWidth="5" strokeLinecap="round" /></svg>
+        <svg viewBox="0 0 64 64" aria-hidden><rect x="2" y="2" width="60" height="60" rx="12" fill="currentColor" /><path d="M14 22h36M14 42h36M26 14l-6 36M44 14l-6 36" style={{ stroke: 'var(--bg)' }} strokeWidth="5" strokeLinecap="round" fill="none" /></svg>
         <span className="hide-narrow">{tr('appName')}</span>
       </div>
       <span className="sep" />
@@ -34,6 +35,11 @@ export function TopBar() {
       <Tip label={tr('redo')} kbd="Ctrl Shift Z"><button className="btn ghost icon" aria-label={tr('redo')} disabled={!canRedo} onClick={() => useStore.getState().redo()}><Redo2 /></button></Tip>
       <span className="sep" />
       <Tip label={tr('shortcuts')} kbd="?"><button className="btn ghost icon" aria-label={tr('shortcuts')} onClick={() => useStore.getState().setHelpOpen(true)}><Keyboard /></button></Tip>
+      <Tip label={tr('theme')}>
+        <button className="btn ghost icon" aria-label={tr('theme')} onClick={() => useStore.getState().setTheme(theme === 'dark' ? 'light' : 'dark')}>
+          {theme === 'dark' ? <Sun /> : <Moon />}
+        </button>
+      </Tip>
       <Tip label={tr('language')}>
         <button className="btn ghost" onClick={() => useStore.getState().setLang(lang === 'fa' ? 'en' : 'fa')}>
           <Languages />{lang === 'fa' ? 'English' : 'فارسی'}

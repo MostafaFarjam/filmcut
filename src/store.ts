@@ -31,6 +31,8 @@ interface State {
   loaded: boolean;
   activeTool: Tool | null;
   recording: boolean;
+  theme: 'light' | 'dark';
+  setTheme: (t: 'light' | 'dark') => void;
   fonts: string[];
   addFont: (name: string) => void;
 
@@ -95,6 +97,13 @@ export const useStore = create<State>((set, get) => ({
   loaded: false,
   activeTool: null,
   recording: false,
+  theme: (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light') as 'light' | 'dark',
+  setTheme: (theme) => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0a0a0a' : '#efefef');
+    try { localStorage.setItem('filmcut.theme', theme); } catch { /* ignore */ }
+    set({ theme });
+  },
   fonts: [],
   addFont: (name) => set((s) => (s.fonts.includes(name) ? s : { fonts: [...s.fonts, name] })),
 

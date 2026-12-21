@@ -14,7 +14,7 @@ import { Tip } from './ui';
 const LANE_H: Record<Track['kind'], number> = { text: 34, video: 54, audio: 46 };
 const RULER_H = 28;
 
-function Wave({ peaks, from, to, color }: { peaks: number[]; from: number; to: number; color: string }) {
+function Wave({ peaks, from, to }: { peaks: number[]; from: number; to: number }) {
   const d = useMemo(() => {
     const a = Math.floor(clamp(from, 0, 1) * peaks.length);
     const b = Math.max(a + 1, Math.ceil(clamp(to, 0, 1) * peaks.length));
@@ -28,7 +28,7 @@ function Wave({ peaks, from, to, color }: { peaks: number[]; from: number; to: n
   }, [peaks, from, to]);
   return (
     <svg className="wave" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-      <path d={d} stroke={color} vectorEffect="non-scaling-stroke" fill="none" style={{ strokeWidth: 1.5 }} />
+      <path d={d} stroke="currentColor" vectorEffect="non-scaling-stroke" fill="none" style={{ strokeWidth: 1.5 }} />
     </svg>
   );
 }
@@ -45,7 +45,7 @@ function ClipView({ clip, media, selected, zoom, locked, onDown }: {
       onPointerDown={(e) => onDown(e, 'move')} role="button" aria-label={clip.name} aria-pressed={selected}>
       {media?.thumb && clip.kind !== 'audio' && <div className="thumbs" style={{ backgroundImage: `url(${media.thumb})` }} />}
       {showWave && media?.peaks && (
-        <Wave peaks={media.peaks} from={clip.inPoint / mdur} to={(clip.inPoint + clip.duration * clip.speed) / mdur} color={clip.kind === 'audio' ? '#bff0d6' : 'rgba(255,255,255,.8)'} />
+        <Wave peaks={media.peaks} from={clip.inPoint / mdur} to={(clip.inPoint + clip.duration * clip.speed) / mdur} />
       )}
       {clip.keyframes && [...new Set(Object.values(clip.keyframes).flatMap((l) => (l ?? []).map((k) => Math.round(k.t * 100) / 100)))].map((kt) => (
         <i key={kt} className="kfmark" style={{ left: kt * zoom }} />

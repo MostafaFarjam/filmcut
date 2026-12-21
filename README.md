@@ -12,6 +12,8 @@ when you select a clip.
 [![Download for Windows](https://img.shields.io/badge/Download-Windows%20installer-5b8cff?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MostafaFarjam/filmcut/releases/latest/download/FilmCut-Setup.exe)
 [![Portable](https://img.shields.io/badge/Portable-no%20install-2f8a5e?style=for-the-badge)](https://github.com/MostafaFarjam/filmcut/releases/latest/download/FilmCut-Portable.exe)
 
+Design: **neubrutalism in black & white** (thick outlines, hard shadows) with a light/dark switch.
+
 Interface languages: **English** and **فارسی** (full right-to-left layout), switchable at any time.
 
 > **Status: early (v0.1).** The logic is unit-tested and the app builds, but the interface has not yet been through
