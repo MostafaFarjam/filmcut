@@ -149,7 +149,7 @@ kbd { font: 700 11px/1 var(--mono); background: var(--bg); color: var(--fg); bor
 .stage { position: relative; background: var(--raised-2); border: var(--bw) solid var(--fg); border-radius: var(--r-panel); box-shadow: var(--shadow); display: grid; min-height: 0; overflow: hidden;
   background-image: radial-gradient(color-mix(in srgb, var(--fg) 32%, transparent) 1.4px, transparent 1.6px); background-size: 20px 20px; }
 .stage-inner { position: relative; display: grid; place-items: center; padding: 18px; min-height: 0; min-width: 0; overflow: hidden; }
-.frame { position: relative; border: 3px solid var(--fg); box-shadow: 8px 8px 0 var(--fg); border-radius: 0; overflow: hidden; background: #000; touch-action: none; }
+.frame { position: relative; overflow: hidden; background: #fff; touch-action: none; }
 .frame canvas { display: block; width: 100%; height: 100%; }
 .selbox { position: absolute; border: 2px dashed #fff; box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #000; pointer-events: none; }
 .stage-hint { position: absolute; bottom: 10px; inset-inline: 0; text-align: center; font-size: 12px; font-weight: 800; pointer-events: none; }

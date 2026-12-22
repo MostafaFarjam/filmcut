@@ -36,7 +36,7 @@ export function defaultProject(): Project {
     width: 1920,
     height: 1080,
     fps: 30,
-    background: '#000000',
+    background: '#ffffff',
     tracks: [t('t1', 'Text', 'text'), t('v2', 'Overlay', 'video'), t('v1', 'Video', 'video'), t('a1', 'Audio', 'audio')],
     clips: [],
   };

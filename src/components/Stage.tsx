@@ -93,7 +93,6 @@ export function Stage() {
         </div>
         {project.clips.length === 0 && <div className="stage-empty"><span>{tr('emptyTimeline')}</span></div>}
       </div>
-      {clip && clip.kind !== 'audio' && <div className="stage-hint">{tr('moveHint')}</div>}
       {!canvasFilterSupported && <div className="stage-hint" style={{ bottom: 28, color: 'var(--amber)' }}>{tr('safariFilter')}</div>}
     </section>
   );
