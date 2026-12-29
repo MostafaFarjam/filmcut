@@ -1,4 +1,5 @@
 import { engine } from './engine';
+import { clearAll } from './storage';
 import { importFiles } from './media';
 import { useStore } from './store';
 import { clipEnd, defaultLook, findFreeStart, MIN_DUR, sortedOnTrack, splitClip, uid } from './ops';
@@ -88,4 +89,13 @@ export function extractAudio() {
   };
   s.commit((p) => ({ ...p, clips: [...p.clips.map((x) => (x.id === c.id ? { ...x, muted: true } : x)), audio] }));
   s.toast(s.tr('extractDone'));
+}
+
+/** Start an empty project (asks first if the current one has clips). */
+export async function newProject() {
+  const s = useStore.getState();
+  if (s.project.clips.length > 0 && !window.confirm(s.tr('confirmClear'))) return;
+  engine.pause();
+  useStore.getState().resetProject();
+  await clearAll().catch(() => undefined);
 }

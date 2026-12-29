@@ -12,11 +12,13 @@ import { ToolStrip } from './components/ToolStrip';
 import { ExportDialog, HelpDialog, Toasts } from './components/Dialogs';
 import { clipEnd, frameStep } from './ops';
 import { restoreFonts } from './fonts';
+import { initDesktop } from './desktop';
 
 function useBoot() {
   useEffect(() => {
     engine.init();
     void restoreFonts();
+    initDesktop();
     (async () => {
       try {
         const [p, m] = await Promise.all([loadProject(), loadAllMedia()]);

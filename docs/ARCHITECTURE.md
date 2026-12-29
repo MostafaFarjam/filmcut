@@ -29,6 +29,19 @@ the same data model as the desktop panels, so nothing is duplicated.
 Rules we kept: sentence-case plain words ("Fade in", not "Opacity ramp"); one primary button per screen;
 defaults that work (first clip sets the frame shape; clips snap; fades are optional).
 
+## Desktop shell (`electron/`)
+* `main.cjs` serves the built site from `app://filmcut` (a secure origin) and owns the window, the native menu, single-instance
+  handling, window-state memory, taskbar progress and the keep-awake lock.
+* **File access is allow-listed.** Files from "Open with" or the Import dialog are added to an approved set and can then be read
+  through `localfile://`; any other path returns 403. This was checked in an automated run (approved path 200, `/etc/hostname` 403).
+* `preload.cjs` exposes a tiny `window.filmcutDesktop` object (events and status messages only; no Node, no file system).
+* **Export conversion.** The renderer records VP9/Opus with `MediaRecorder`. The main process writes it to a temp folder, runs the
+  bundled FFmpeg (`libx264`, `aac`, standard TV colour range) and asks where to save. If conversion fails, the original recording
+  is still offered.
+* The renderer waits until the saved project is restored before telling the shell it is ready, so a file opened at launch is not
+  wiped by the restore (this race was found and fixed during the automated run).
+* Not yet tested on real Windows: the installer, file associations, taskbar progress, and sleep prevention.
+
 ## Visual design
 Neubrutalism in strict black and white: 2.5 px outlines, hard offset shadows with no blur, flat fills, uppercase
 labels, buttons that "press in" on click. All colour comes from CSS variables in `src/styles.css`;

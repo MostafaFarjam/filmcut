@@ -712,13 +712,14 @@ export interface ExportFormat { id: string; label: string; ext: string; mime: st
 export function supportedFormats(): ExportFormat[] {
   if (typeof MediaRecorder === 'undefined') return [];
   const candidates: Array<Omit<ExportFormat, 'mime'> & { mimes: string[] }> = [
-    { id: 'mp4', label: 'MP4 (H.264)', ext: 'mp4', mimes: ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4'] },
+    { id: 'mp4', label: 'MP4', ext: 'mp4', mimes: ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4'] },
     { id: 'webm', label: 'WebM (VP9)', ext: 'webm', mimes: ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'] },
   ];
   const out: ExportFormat[] = [];
   for (const c of candidates) {
     const mime = c.mimes.find((m) => MediaRecorder.isTypeSupported(m));
-    if (mime) out.push({ id: c.id, label: c.label, ext: c.ext, mime });
+    // Say what is really inside: only an explicit avc1 type guarantees H.264; a bare 'video/mp4' may be VP9.
+    if (mime) out.push({ id: c.id, label: c.id === 'mp4' ? (mime.includes('avc1') ? 'MP4 (H.264)' : 'MP4 (VP9)') : c.label, ext: c.ext, mime });
   }
   return out;
 }

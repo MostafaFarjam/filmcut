@@ -1,8 +1,7 @@
 import { Download, Keyboard, Languages, Moon, Redo2, Sun, Undo2, FilePlus2 } from 'lucide-react';
 import { useStore } from '../store';
 import { Tip } from './ui';
-import { clearAll } from '../storage';
-import { engine } from '../engine';
+import { newProject } from '../actions';
 
 export function TopBar() {
   const name = useStore((s) => s.project.name);
@@ -12,13 +11,6 @@ export function TopBar() {
   const theme = useStore((s) => s.theme);
   const tr = useStore((s) => s.tr);
   const clips = useStore((s) => s.project.clips.length);
-
-  const newProject = async () => {
-    if (clips > 0 && !window.confirm(tr('confirmClear'))) return;
-    engine.pause();
-    useStore.getState().resetProject();
-    await clearAll().catch(() => undefined);
-  };
 
   return (
     <header className="topbar">

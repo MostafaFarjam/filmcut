@@ -11,6 +11,13 @@ below. They were studied for product and interface ideas only.
 
 | [InShot](https://inshot.com) (Android/iOS app) | Proprietary, closed source | Interaction ideas only, taken from its public store descriptions and reviews: a horizontal tool strip that changes with the selection, one tool open at a time, Canvas shapes with blurred background, flip/rotate, freeze frame, stickers, voice-over. The app was **not** decompiled or copied, and none of its code, filters, stickers, fonts or music are used. |
 
+## Bundled in the Windows app
+
+* **Electron** (MIT) as the desktop shell.
+* **FFmpeg** (GPL-3.0 build, from the [`ffmpeg-static`](https://github.com/eugeneware/ffmpeg-static) package) is shipped as a separate
+  executable and run as its own process only to convert an exported recording to H.264/AAC. FFmpeg is free software;
+  its source and license are available at <https://ffmpeg.org> and in the `ffmpeg-static` package. FilmCut's own code stays MIT.
+
 ## Third-party packages used
 
 React, Zustand, Vite, Vitest, TypeScript (MIT/Apache-2.0), lucide-react (ISC),

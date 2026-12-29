@@ -227,7 +227,7 @@ input[type='color']::-webkit-color-swatch { border: 0; border-radius: 4px; }
 .zoom { display: flex; align-items: center; gap: 6px; width: 180px; }
 
 /* ---------- timeline ---------- */
-.timeline { direction: ltr; display: grid; grid-template-columns: 136px minmax(0, 1fr); background: var(--panel); border: var(--bw) solid var(--fg); border-radius: var(--r-panel); box-shadow: var(--shadow); height: 240px; overflow: hidden; }
+.timeline { direction: ltr; display: grid; grid-template-columns: 168px minmax(0, 1fr); background: var(--panel); border: var(--bw) solid var(--fg); border-radius: var(--r-panel); box-shadow: var(--shadow); height: 240px; overflow: hidden; }
 .tl-heads { border-inline-end: var(--bw) solid var(--fg); background: var(--panel); }
 .tl-head-ruler { height: 30px; border-bottom: var(--bw) solid var(--fg); background: var(--fg); }
 .tl-head { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 10px; border-bottom: 2px solid var(--fg); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; gap: 2px; }

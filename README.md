@@ -16,8 +16,11 @@ Design: **neubrutalism in black & white** (thick outlines, hard shadows) with a 
 
 Interface languages: **English** and **فارسی** (full right-to-left layout), switchable at any time.
 
-> **Status: early (v0.1).** The logic is unit-tested and the app builds, but the interface has not yet been through
-> automated browser tests. Please report anything that misbehaves.
+> **Status: early.** The editing logic is unit-tested. The desktop app has been run and exercised end to end
+> (open file, editor, export, H.264 conversion) in an automated Electron session on Linux; the Windows installer itself
+> has only been built, not yet tested on a real Windows PC. Please report anything that misbehaves.
+
+![FilmCut: editor with the InShot-style tool strip](docs/img/screenshot-light-en.png)
 
 ## Download (Windows)
 
@@ -36,6 +39,21 @@ These links always point to the newest version. All versions: [Releases page](ht
 
 **Prefer the browser?** Use it online, nothing to install: **<https://filmcut.mostafa8farjam.workers.dev/>**
 You can also run it locally (below) or deploy your own copy to Cloudflare.
+
+## Extra features in the Windows app
+
+These only exist in the desktop app, not in the browser version:
+
+* **Open with FilmCut.** Double-click a video or audio file, use *Open with*, or drag it onto the program. If FilmCut is
+  already open, the file is added to the running window.
+* **Make it play everywhere.** After export, the bundled FFmpeg converts the recording to **H.264 + AAC MP4**, which plays
+  on phones, social media and any player, and asks where to save it. (The browser engine records VP9, which many
+  players do not accept.)
+* **Native menu** (File, Edit, View, Help) with <kbd>Ctrl</kbd>+<kbd>O</kbd> import, <kbd>Ctrl</kbd>+<kbd>E</kbd> export,
+  <kbd>Ctrl</kbd>+<kbd>N</kbd> new project, full screen and interface zoom.
+* **Export that keeps going** while you use other windows; it keeps the screen awake and shows progress on the taskbar icon.
+  The saved file is revealed in Explorer.
+* Remembers the window size and position.
 
 ## What you can do
 
@@ -116,13 +134,18 @@ The live site is at <https://filmcut.mostafa8farjam.workers.dev/> (hosted on Clo
 * **Command line:** `npx wrangler login`, then `npm run deploy`.
 * **GitHub Actions:** add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then run the *Deploy* workflow.
 
+## Screenshots
+
+![Dark theme with the Persian right-to-left interface](docs/img/screenshot-dark-fa.png)
+
 ## Known limitations
 
 * **Export runs in real time.** A 3-minute video takes about 3 minutes, and the window must stay visible.
 * **Safari** ignores colour adjustments (it has no canvas filters); a notice is shown.
 * **Green screen** is computed per pixel in JavaScript and can be slow on large frames.
 * "Enhance voice" is EQ and compression, **not** AI noise removal.
-* Exported WebM files often lack a duration header; prefer MP4 where offered.
+* In the browser, "MP4" exports may contain VP9 video, which not every player accepts. The Windows app can convert to
+  H.264/AAC for you. Exported WebM files often lack a duration header.
 * Only the system's own decoders are used, so unusual codecs (e.g. ProRes) may not import.
 * Not built yet: reverse playback, speed curves, transitions between clips, auto-captions and other AI tools,
   stabiliser, tracking, collage maker.
@@ -141,5 +164,6 @@ electron/main.cjs   Desktop shell.
 
 ## Credits and license
 
-MIT. Inspired by OpenCut, FilmCraft, InShot and LangCore Live2D Studio; no code or artwork was copied.
+MIT. The Windows app bundles [FFmpeg](https://ffmpeg.org) (GPL-3.0, via `ffmpeg-static`) and runs it as a separate
+program only for the H.264 conversion; see [ATTRIBUTION.md](ATTRIBUTION.md). Inspired by OpenCut, FilmCraft, InShot and LangCore Live2D Studio; no code or artwork was copied.
 See [ATTRIBUTION.md](ATTRIBUTION.md).

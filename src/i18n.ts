@@ -251,6 +251,11 @@ const en = {
   exportFps: 'Frame rate',
   share: 'Share',
   theme: 'Switch light / dark',
+  exportConvert: 'Make it play everywhere (convert to H.264/AAC, recommended for phones and social media)',
+  converting: 'Converting… this takes a moment, then you choose where to save.',
+  savedTo: 'Saved to {path}',
+  convertFailed: 'Conversion failed ({msg}). The original recording is still available below.',
+  exportInfoDesktop: 'Export plays your video once in real time, so a {d} video takes about {d}. The app keeps working while you use other windows and keeps the screen awake; progress shows on the taskbar icon.',
 };
 
 const fa: Record<keyof typeof en, string> = {
@@ -504,6 +509,11 @@ const fa: Record<keyof typeof en, string> = {
   exportFps: 'نرخ فریم',
   share: 'اشتراک‌گذاری',
   theme: 'تغییر تم روشن / تاریک',
+  exportConvert: 'سازگار با همه‌جا (تبدیل به H.264/AAC؛ برای گوشی و شبکه‌های اجتماعی توصیه می‌شود)',
+  converting: 'در حال تبدیل… کمی طول می‌کشد و بعد محل ذخیره را انتخاب می‌کنید.',
+  savedTo: 'ذخیره شد در {path}',
+  convertFailed: 'تبدیل ناموفق بود ({msg}). فایل ضبط‌شدهٔ اصلی همچنان پایین در دسترس است.',
+  exportInfoDesktop: 'خروجی گرفتن، ویدیو را یک بار به‌صورت زنده پخش و ضبط می‌کند؛ پس یک ویدیوی {d} حدود {d} طول می‌کشد. برنامه وقتی با پنجره‌های دیگر کار می‌کنید ادامه می‌دهد، صفحه را روشن نگه می‌دارد و پیشرفت روی آیکن نوار وظیفه دیده می‌شود.',
 };
 
 export type Key = keyof typeof en;
